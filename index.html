@@ -26,7 +26,7 @@ body{margin:0;background:radial-gradient(1100px 600px at 50% -10%,#3a1f52 0,tran
 .hud{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;font:11px/1.4 "Press Start 2P",monospace;background:#0a0710;border:2px solid #3b2b52;border-radius:6px;padding:12px}
 .hud .clock{font-size:20px;color:var(--y);grid-column:1/-1}
 .bar{display:block;height:14px;background:#1a1226;border:2px solid var(--edge)}
-#hb{display:block;height:100%;width:100%;background:var(--g)}
+#hb,#hh{display:block;height:100%;width:100%;background:var(--g)}#hh{background:var(--y)}
 .pips{display:flex;gap:2px}.pips span{width:10px;height:14px;background:#3b2b52}.pips span.u{background:var(--g)}.pips span.h{background:var(--y)}.pips span.x{background:var(--r)}
 .view{grid-column:1/-1;color:var(--g)}
 .screen{position:relative;background:#050308;border-radius:10px;padding:10px;box-shadow:inset 0 0 0 3px #000,0 0 0 3px #3b2b52;width:100%;max-width:calc(100vh - 40px);justify-self:center}
@@ -93,6 +93,8 @@ kbd{display:block;font:inherit;opacity:.6;margin-top:5px;font-size:9px}
     <div class="side">
       <div class="hud">
         <span id="hc" class="clock">12 AM</span>
+        <span>Next hour</span><span><b id="hs">50s</b><i class="bar"><i id="hh"></i></i></span>
+        <span>Shift left</span><span id="hl">5:00</span>
         <span>Night</span><span id="hn">1</span>
         <span>Power</span><span><b id="hp">100%</b><i class="bar"><i id="hb"></i></i></span>
         <span>Usage</span><span id="hu" class="pips"></span>
@@ -121,7 +123,7 @@ kbd{display:block;font:inherit;opacity:.6;margin-top:5px;font-size:9px}
   <div>
     <h2>How to survive</h2>
     <ol>
-      <li>Last from <b>12 AM to 6 AM</b> (about five minutes).</li>
+      <li>Last from <b>12 AM to 6 AM</b>. Time runs in real seconds: each hour lasts <b>50 seconds</b>, so a whole night takes <b>5 minutes</b>. The panel counts down the seconds to the next hour.</li>
       <li>Turn on <b>Cameras</b>, then click a room on the map or press <b>1–9</b> to watch it. Camera 9 shows the whole vent system.</li>
       <li>Doorways are camera blind spots. Use the <b>hall lights</b> to see who is standing at a door, and shut that door.</li>
       <li>The vents end in three grates above your desk. Seal the one <b>Tangles</b> is crawling down.</li>
@@ -298,7 +300,7 @@ function startNight(n){
  initAudio();
  Object.assign(S,{state:'intro',night:n,time:0,power:100,dl:0,dr:0,ll:0,lr:0,mon:0,cam:3,v:[0,0,0],va:[0,0,0],da:[0,0],out:0,stat:0,byOut:0,lines:(LINES[n]||[]).slice()});
  CH.forEach((c,i)=>{c.lv=LV[n-1][i];c.i=0;c.node='ve';c.st=0;c.t=c.int*(1+rand());c.dt=0});
- showOv(`<div class="panel"><h2>Night ${n}<span>12:00 AM</span></h2></div>`);
+ showOv(`<div class="panel"><h2>Night ${n}<span>12:00 AM</span></h2><p>Each hour lasts 50 real seconds. Survive 5 minutes.</p></div>`);
  updBtns();
  later(1800,()=>{if(S.state==='intro'){S.state='play';$('ov').hidden=true;humOn()}});
 }
@@ -407,11 +409,13 @@ let hudKey='';
 function hud(){
  const p=Math.ceil(S.power),u=S.state==='title'||S.out?0:usage();
  const v=S.out?'NO POWER':S.mon?`CAM ${S.cam} · ${NAME(camRoom())}`:'Cams off';
- const key=[S.night,clock(),p,u,v].join('|');if(key===hudKey)return;hudKey=key;
+ const el=Math.min(S.time,HOUR*6),hs=Math.ceil(HOUR-(el%HOUR))||HOUR,left=Math.ceil(HOUR*6-el);
+ const key=[S.night,clock(),p,u,v,hs,left].join('|');if(key===hudKey)return;hudKey=key;
  $('hn').textContent=S.night;$('hc').textContent=clock();$('hp').textContent=p+'%';
  $('hb').style.width=p+'%';$('hb').style.background=p>40?'var(--g)':p>15?'var(--y)':'var(--r)';
  const cls=u>=6?'u x':u>=4?'u h':'u';$('hu').innerHTML=[0,1,2,3,4,5,6,7,8].map(i=>`<span class="${i<u?cls:''}"></span>`).join('');
  $('hv').textContent=v;
+ $('hs').textContent=Math.floor(S.time/HOUR)>=5?left+'s to 6 AM':hs+'s';$('hh').style.width=(100*(1-(el%HOUR)/HOUR))+'%';$('hl').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
 }
 
 /* ---------- render ---------- */

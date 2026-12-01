@@ -6,7 +6,11 @@ You're the night guard at Gator Gary's pizzeria. Survive from 12 AM to 6 AM by w
 
 ## Play
 
-Open `index.html` in a browser. No build step or install needed. Sound on is recommended.
+Open `index.html` in a browser.
+
+Time runs in real seconds: each in-game hour lasts **50 seconds**, so a full night (12 AM to 6 AM) takes **5 minutes**. The side panel counts down the seconds to the next hour and the time left in the shift.
+
+ No build step or install needed. Sound on is recommended.
 
 ## Controls
 
