@@ -169,10 +169,10 @@ const NAME=id=>id==='vents'?'Vents':ROOMS[id].n;
 const PAL={k:'#0b0710',w:'#ffffff',g:'#4fbf4a',d:'#2c7a2f',y:'#ffd84a',r:'#e0393e',o:'#ff9a2e',h:'#d8761a',s:'#a9b3c2',z:'#6c7686',b:'#3d7bff',n:'#1f3f99',i:'#ff6fb5',j:'#c2407f',e:'#ff2a2a'};
 function mk(rows){const c=document.createElement('canvas');c.width=12;c.height=12;const x=c.getContext('2d');rows.forEach((r,j)=>{[...r.padEnd(12,'.').slice(0,12)].forEach((ch,i)=>{if(PAL[ch]){x.fillStyle=PAL[ch];x.fillRect(i,j,1,1)}})});return c}
 const CH=[
- {n:'Sprocket',d:'Blue robot pup. Leaves the stage and works down the left side to the West Hall door.',home:[14,2.4],int:5,
+ {n:'Sprocket',d:'Blue robot pup. Leaves the stage and works down the left side to the West Hall door. Shut him out and he goes all the way back to the stage.',home:[14,2.4],int:5,
   path:['stage','backstage','arcade','party','westhall','wdoor'],
   spr:mk(['.bb......bb.','.bnb....bnb.','..bbbbbbbb..','.bbwebbewbb.','.bbbbbbbbbb.','.bbbbkkbbbb.','..bbrrrrbb..','...bbrrbb...','.ybbbbbbbby.','.nbbnnnnbbn.','..bb....bb..','..kk....kk..'])},
- {n:'Penny Canary',d:'Starts on stage beside Sprocket, then cuts through the Dining Hall to the East Hall door.',home:[18,2.2],int:5,
+ {n:'Penny Canary',d:'Starts on stage beside Sprocket, then cuts through the Dining Hall to the East Hall door. Shut her out and she goes all the way back to the stage.',home:[18,2.2],int:5,
   path:['stage','dining','easthall','edoor'],
   spr:mk(['....yyyy....','..yyyyyyyy..','.yyweyyewyy.','.yyyyooyyyy.','.yyyooooyyy.','..yyyoooyy..','.hyyyyyyyyh.','hhyywwwwyyhh','hhyywwwwyyhh','.hyyyyyyyyh.','...yy..yy...','...oo..oo...'])},
  {n:'Gary the Gator',d:'Starts in the Workshop. Stare at his camera for 3 seconds and he backs off a room.',home:[2,2.8],int:4,push:1,
@@ -342,7 +342,7 @@ function update(dt){
   const loc=c.path[c.i],watched=S.mon&&camRoom()===loc;
   if(loc==='wdoor'||loc==='edoor'){
    c.dt-=dt;if(c.dt>0)continue;
-   if(loc==='wdoor'?S.dl:S.dr){bang(loc==='wdoor'?-.8:.8);c.i=c.freeze?0:1;c.st=0;say(`Something pounds on the ${loc==='wdoor'?'left':'right'} door... then shuffles away.`)}
+   if(loc==='wdoor'?S.dl:S.dr){bang(loc==='wdoor'?-.8:.8);const home=c.freeze||c.path[0]==='stage';c.i=home?0:1;c.st=0;c.t=c.int*(1+rand());if(S.mon)S.stat=1;say(c.path[0]==='stage'?`Something pounds on the ${loc==='wdoor'?'left':'right'} door... then clanks all the way back to the stage.`:`Something pounds on the ${loc==='wdoor'?'left':'right'} door... then shuffles away.`)}
    else{kill(c);return}
    continue}
   if(c.push){if(watched&&c.i>0){c.st+=dt;if(c.st>=PUSH){c.st=0;c.i--;S.stat=1;tone(220,.4,'sawtooth',.1,0,-120);say(`Gary flinches and backs off into the ${ROOMS[c.path[c.i]].n}.`)}}else c.st=0}
