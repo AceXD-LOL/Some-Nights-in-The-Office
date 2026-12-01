@@ -13,7 +13,7 @@
    IDEA: an old arcade cabinet you play the night guard's shift on
    PICTURE: a top-down pixel floor plan of a pizzeria with a vent maze, dark except what you light
    COLOUR and TYPE: night purple-black, gator green phosphor, alarm red, party yellow; Press Start 2P + VT323
-   LAYOUT: marquee, then screen beside a control panel; manual and cast below */
+   LAYOUT: marquee, then screen beside a control panel; manual and cast of fifteen below */
 :root{color-scheme:dark;--bg:#0d0914;--ink:#efe6ff;--mut:#a99bc4;--g:#7cff6b;--r:#ff3b3b;--y:#ffd84a;--edge:#08050c}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:radial-gradient(1100px 600px at 50% -10%,#3a1f52 0,transparent 60%),var(--bg);color:var(--ink);font:20px/1.3 "VT323",monospace;overflow-x:clip}
@@ -28,21 +28,27 @@ body{margin:0;background:radial-gradient(1100px 600px at 50% -10%,#3a1f52 0,tran
 .hud{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;font:11px/1.4 "Press Start 2P",monospace;background:#0a0710;border:2px solid #3b2b52;border-radius:6px;padding:12px}
 .hud .clock{font-size:20px;color:var(--y);grid-column:1/-1}
 .bar{display:block;height:14px;background:#1a1226;border:2px solid var(--edge)}
-#hb,#hh{display:block;height:100%;width:100%;background:var(--g)}#hh{background:var(--y)}
+.bar>i{display:block;height:100%;width:100%;background:var(--g)}#hh{background:var(--y)}
+.hud .mb{display:none}.hud.pop .mb{display:block}.hud .mb.low{color:var(--r)}
 .pips{display:flex;gap:2px}.pips span{width:10px;height:14px;background:#3b2b52}.pips span.u{background:var(--g)}.pips span.h{background:var(--y)}.pips span.x{background:var(--r)}
 .view{grid-column:1/-1;color:var(--g)}
 .screen{position:relative;background:#050308;border-radius:10px;padding:10px;box-shadow:inset 0 0 0 3px #000,0 0 0 3px #3b2b52;width:100%;max-width:calc(100vh - 40px);justify-self:center}
 #game{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:4px;cursor:crosshair;touch-action:manipulation}
 .screen::after{content:"";position:absolute;inset:10px;pointer-events:none;border-radius:4px;background:repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.55))}
-#ov{position:absolute;inset:10px;display:grid;place-items:center;background:rgba(8,4,14,.76);text-align:center;padding:16px;z-index:2}
+#ov{position:absolute;inset:10px;display:grid;place-items:center;background:rgba(8,4,14,.8);text-align:center;padding:16px;z-index:2;overflow:auto}
 #ov[hidden]{display:none}
-.panel{max-width:560px}
+.panel{max-width:560px;width:100%}
 .panel h2{font:clamp(20px,4.4vw,40px)/1.15 "Press Start 2P",monospace;margin:.2em 0 .5em;color:var(--y);text-shadow:4px 4px 0 #000;text-wrap:balance}
 .panel h2 span{color:var(--g);font-size:.55em;display:block;margin-top:10px}
 .panel h2.dead{color:var(--r)}
 .panel p{margin:.4em 0;font-size:clamp(18px,2.4vw,22px)}
 .panel .small{color:var(--mut);font-size:17px;margin-top:14px}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.cn{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 14px;text-align:left}
+.cn label{display:grid;grid-template-columns:28px minmax(0,1fr) 2.2em;align-items:center;gap:2px 8px;font-size:18px}
+.cn canvas{width:28px;height:28px;image-rendering:pixelated;grid-row:span 2}
+.cn input{grid-column:2;width:100%;accent-color:var(--g);min-height:24px}
+.cn b{grid-row:1/span 2;grid-column:3;font:11px "Press Start 2P",monospace;color:var(--y);text-align:right}
 button{font:11px/1.3 "Press Start 2P",monospace;color:var(--ink);background:#3a2a55;border:3px solid var(--edge);border-radius:6px;padding:10px 8px;min-height:44px;cursor:pointer;box-shadow:0 4px 0 var(--edge)}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
 button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
@@ -50,8 +56,10 @@ button.big{font-size:13px;padding:14px 18px;background:var(--g);color:#08200b}
 button.on{background:var(--r);color:#fff}
 .ctrl button[data-a=ll].on,.ctrl button[data-a=lr].on{background:var(--y);color:#1a1226}
 .ctrl button[data-a=mon].on,.cams button.on{background:var(--g);color:#08200b}
+.ctrl button[data-a=wind].ready{background:#c98b4a;color:#1a1226}
 .ctrl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.ctrl [data-a=mon]{grid-column:1/-1}
+.ctrl [data-a=mon],.ctrl [data-a=wind]{grid-column:1/-1}
+.ctrl [data-a=wind][hidden]{display:none}
 .vents{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .cams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .cams button{padding:6px 2px;font-size:9px;line-height:1.5}
@@ -65,17 +73,18 @@ kbd{display:block;font:inherit;opacity:.6;margin-top:5px;font-size:9px}
 #sc{width:min(75%,60vh);aspect-ratio:1;image-rendering:pixelated;animation:shake .06s infinite}
 @keyframes flash{50%{background:#5a0008}}
 @keyframes shake{0%{transform:translate(-6px,4px) scale(1.05)}50%{transform:translate(6px,-4px) scale(1.14)}100%{transform:translate(-3px,-5px) scale(1.08)}}
-.info{max-width:1180px;margin:28px auto 40px;padding:0 max(2vw,10px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px}
+.info{max-width:1180px;margin:28px auto 40px;padding:0 max(2vw,10px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px}
 .info h2{font:14px/1.4 "Press Start 2P",monospace;color:var(--y);margin:0 0 12px}
 .info ol{margin:0;padding-left:1.3em}.info li{margin:.35em 0}
 .info b{color:var(--g);font-weight:400}
-.cast{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .card{display:flex;gap:12px;background:#1a1226;border:3px solid var(--edge);border-radius:8px;padding:12px}
 .card canvas{width:60px;height:60px;image-rendering:pixelated;flex:none;background:#0a0710;border-radius:4px}
-.card h3{font:10px/1.4 "Press Start 2P",monospace;margin:0 0 6px;color:var(--ink)}
+.card h3{font:10px/1.4 "Press Start 2P",monospace;margin:0 0 4px;color:var(--ink)}
+.card .from{font:8px/1.4 "Press Start 2P",monospace;color:var(--y);margin:0 0 6px}
 .card p{margin:0;color:var(--mut);font-size:18px}
 @media(max-width:900px){.deck{grid-template-columns:1fr}.info{grid-template-columns:1fr}.screen{max-width:100%}}
-@media(max-width:600px){kbd{display:none}.cast{grid-template-columns:1fr}}
+@media(max-width:600px){kbd{display:none}}
 @media(prefers-reduced-motion:reduce){#scare,#sc,.log.flash{animation:none}}
 </style>
 </head>
@@ -83,7 +92,7 @@ kbd{display:block;font:inherit;opacity:.6;margin-top:5px;font-size:9px}
 <div class="cab">
   <header class="marq">
     <h1>Gator Gary's<small>Night Shift</small></h1>
-    <p>Five animatronics. One guard. A vent system nobody cleaned. Six hours until the pizza ovens come back on.</p>
+    <p>Fifteen animatronics. One guard. A vent system nobody cleaned. Six hours until the pizza ovens come back on.</p>
   </header>
   <div class="checker"></div>
   <main class="deck">
@@ -93,12 +102,13 @@ kbd{display:block;font:inherit;opacity:.6;margin-top:5px;font-size:9px}
       <div id="scare"><canvas id="sc" width="12" height="12"></canvas></div>
     </div>
     <div class="side">
-      <div class="hud">
+      <div class="hud" id="hud">
         <span id="hc" class="clock">12 AM</span>
         <span>Next hour</span><span><b id="hs">50s</b><i class="bar"><i id="hh"></i></i></span>
         <span>Shift left</span><span id="hl">5:00</span>
         <span>Night</span><span id="hn">1</span>
         <span>Power</span><span><b id="hp">100%</b><i class="bar"><i id="hb"></i></i></span>
+        <span class="mb">Music box</span><span class="mb" id="hmw"><b id="hm">100%</b><i class="bar"><i id="hmb"></i></i></span>
         <span>Usage</span><span id="hu" class="pips"></span>
         <span id="hv" class="view">Cams off</span>
       </div>
@@ -108,6 +118,7 @@ kbd{display:block;font:inherit;opacity:.6;margin-top:5px;font-size:9px}
         <button data-a="ll">Left light<kbd>Q</kbd></button>
         <button data-a="lr">Right light<kbd>E</kbd></button>
         <button data-a="mon">Cameras<kbd>Space</kbd></button>
+        <button data-a="wind" hidden>Wind music box (cam 2)<kbd>W</kbd></button>
       </div>
       <p class="lbl">Vent doors</p>
       <div class="vents ctrl">
@@ -129,8 +140,9 @@ kbd{display:block;font:inherit;opacity:.6;margin-top:5px;font-size:9px}
       <li>Turn on <b>Cameras</b>, then click a room on the map or press <b>1–9</b> to watch it. Camera 9 shows the whole vent system.</li>
       <li>Doorways are camera blind spots. Use the <b>hall lights</b> to see who is standing at a door, and shut that door.</li>
       <li>The vents end in three grates above your desk. Seal the one <b>Tangles</b> is crawling down.</li>
-      <li>Stare at <b>Gary's</b> camera to push him back a room.</li>
+      <li>New animatronics wake up each night. Read their cards: each one breaks the rules in its own way.</li>
       <li>Every door, light, vent door and camera adds to <b>usage</b>. Run out of power and nothing closes.</li>
+      <li>Beat Night 5 to unlock Night 6 and the <b>Custom Night</b>, where you set all fifteen difficulties.</li>
     </ol>
   </div>
   <div>
@@ -165,33 +177,97 @@ const VP={ve:[16.5,11.4],vt:[17,12.4],L1:[13,15],L2:[13,19],Ld:[13,21.7],M1:[17,
 const CAMS={1:'workshop',2:'backstage',3:'stage',4:'arcade',5:'party',6:'westhall',7:'dining',8:'easthall',9:'vents'};
 const DOORWAYS=[[3,2,2,1],[10,2,1,2],[6,5,2,1],[2,13,3,1],[5,21,3,2],[10,26,1,2],[22,5,1,4],[24,21,3,2],[22,26,1,2]];
 const NAME=id=>id==='vents'?'Vents':ROOMS[id].n;
+const DOORSPOT={wdoor:[9.4,27],edoor:[23.6,27]};
+const isDoor=l=>l.endsWith('door');
 
-const PAL={k:'#0b0710',w:'#ffffff',g:'#4fbf4a',d:'#2c7a2f',y:'#ffd84a',r:'#e0393e',o:'#ff9a2e',h:'#d8761a',s:'#a9b3c2',z:'#6c7686',b:'#3d7bff',n:'#1f3f99',i:'#ff6fb5',j:'#c2407f',e:'#ff2a2a'};
+const PAL={k:'#0b0710',w:'#ffffff',g:'#4fbf4a',d:'#2c7a2f',y:'#ffd84a',r:'#e0393e',o:'#ff9a2e',h:'#d8761a',s:'#a9b3c2',z:'#6c7686',b:'#3d7bff',n:'#1f3f99',i:'#ff6fb5',j:'#c2407f',e:'#ff2a2a',c:'#2fd3c4',f:'#1a8a80',a:'#d9a93a',m:'#8a6a1a',u:'#8a5a3a',v:'#2a2440'};
 function mk(rows){const c=document.createElement('canvas');c.width=12;c.height=12;const x=c.getContext('2d');rows.forEach((r,j)=>{[...r.padEnd(12,'.').slice(0,12)].forEach((ch,i)=>{if(PAL[ch]){x.fillStyle=PAL[ch];x.fillRect(i,j,1,1)}})});return c}
 const CH=[
- {n:'Sprocket',d:'Blue robot pup. Leaves the stage and works down the left side to the West Hall door. Shut him out and he goes all the way back to the stage.',home:[14,2.4],int:5,
+ {id:'sprocket',n:'Sprocket',kind:'path',home:[14,2.4],int:5,
+  d:'Blue robot pup. Leaves the stage and works down the left side to the West Hall door. Shut him out and he goes all the way back to the stage.',
+  tip:'Sprocket comes down the left side. Flash the left light once he reaches the West Hall.',
   path:['stage','backstage','arcade','party','westhall','wdoor'],
   spr:mk(['.bb......bb.','.bnb....bnb.','..bbbbbbbb..','.bbwebbewbb.','.bbbbbbbbbb.','.bbbbkkbbbb.','..bbrrrrbb..','...bbrrbb...','.ybbbbbbbby.','.nbbnnnnbbn.','..bb....bb..','..kk....kk..'])},
- {n:'Penny Canary',d:'Starts on stage beside Sprocket, then cuts through the Dining Hall to the East Hall door. Shut her out and she goes all the way back to the stage.',home:[18,2.2],int:5,
+ {id:'penny',n:'Penny Canary',kind:'path',home:[18,2.2],int:5,
+  d:'Starts on stage, then cuts through the Dining Hall to the East Hall door. Shut her out and she goes all the way back to the stage.',
+  tip:'Penny comes in from the east. Check the right light when the Dining Hall is empty.',
   path:['stage','dining','easthall','edoor'],
   spr:mk(['....yyyy....','..yyyyyyyy..','.yyweyyewyy.','.yyyyooyyyy.','.yyyooooyyy.','..yyyoooyy..','.hyyyyyyyyh.','hhyywwwwyyhh','hhyywwwwyyhh','.hyyyyyyyyh.','...yy..yy...','...oo..oo...'])},
- {n:'Gary the Gator',d:'Starts in the Workshop. Stare at his camera for 3 seconds and he backs off a room.',home:[2,2.8],int:4,push:1,
+ {id:'gary',n:'Gary the Gator',kind:'path',home:[2,2.8],int:4,push:1,
+  d:'Starts in the Workshop. Stare at his camera for 3 seconds and he backs off a room.',
+  tip:'Stare at Gary\'s camera for 3 seconds to push him back a room before he reaches the West Hall.',
   path:['workshop','backstage','arcade','party','westhall','wdoor'],
   spr:mk(['..gggggggg..','.gdggggggdg.','gweggggggewg','gggggggggggg','gykykykykykg','gkkkkkkkkkkg','gkykykykykyg','.gggggggggg.','.gddyyyyddg.','gg.gyyyyg.gg','gg.gggggg.gg','.dd......dd.'])},
- {n:'Hattie Hippo',d:'The boss, waiting in the Dining Hall. Only moves while nobody is watching her. Listen for laughter.',home:[27.6,4.6],int:6,freeze:1,laugh:1,
+ {id:'hattie',n:'Hattie Hippo',kind:'path',home:[27.6,4.6],int:6,freeze:1,laugh:1,
+  d:'The boss, waiting in the Dining Hall. Only moves while nobody is watching her. Listen for laughter.',
+  tip:'Hattie only moves while unwatched. Keep an eye on the Dining Hall and the East Hall.',
   path:['dining','easthall','edoor'],
   spr:mk(['...kkkkkk...','...kkkkkk...','..kkkkkkkk..','.iiiiiiiiii.','iiweiiiiewii','iiiiiiiiiiii','ijjiiiiiijji','iiiiiiiiiiii','.ikwkkkkwki.','..iiiiiiii..','..ii....ii..','..jj....jj..'])},
- {n:'Tangles',d:'A heap of spare parts that crawls the vents. It can switch shafts, so watch which grate it reaches and seal that one.',home:VP.ve,int:5,vent:1,
-  spr:mk(['z..s....s..z','.ssss..ssss.','.swess.sws..','.ssss.ssss.r','..zsssssz.r.','.r.ssrrss...','r..sswwss...','...ss..ssz..','..zs....sz..','.z.s.ss.s.z.','z...s..s...z','.....zz.....'])}
+ {id:'tangles',n:'Tangles',kind:'vent',home:VP.ve,int:5,
+  d:'A heap of spare parts that crawls the vents. It can switch shafts, so watch which grate it reaches and seal that one.',
+  tip:'Watch camera 9. Tangles can cross between shafts, so seal the grate it actually reaches.',
+  spr:mk(['z..s....s..z','.ssss..ssss.','.swess.sws..','.ssss.ssss.r','..zsssssz.r.','.r.ssrrss...','r..sswwss...','...ss..ssz..','..zs....sz..','.z.s.ss.s.z.','z...s..s...z','.....zz.....'])},
+ {id:'fizz',n:'Fizz',kind:'run',home:[5.9,11.2],int:5,
+  d:'Soda-pop cat behind the curtain in the Arcade. Gets restless when nobody checks camera 4, then sprints for the left door.',
+  tip:'Check the Arcade (cam 4) often. When you hear running, shut the left door.',
+  spr:mk(['.o........o.','.oo......oo.','.oooooooooo.','oweooooooewo','oooooooooooo','.ooookkoooo.','..oowwwwoo..','.oooooooooo.','ohoooooooohr','.oo.oooo.oo.','.oo......oo.','.hh......hh.'])},
+ {id:'nibbles',n:'Nibbles',kind:'path',home:[6.2,2.7],int:5,steal:1,
+  d:'Cable-chewing rat from Backstage. Never attacks, but if the left door is open when he arrives he eats 8% of your power.',
+  tip:'',
+  path:['backstage','arcade','party','westhall','wdoor'],
+  spr:mk(['............','.uu......uu.','uiuu....uuiu','.uuuuuuuuuu.','.uweuuuuewu.','.uuuuuuuuuu.','..uuuiiuuu..','...uwuuwu...','..uuuuuuuu..','..uuuuuuuu..','...k....k...','.........ii.'])},
+ {id:'pop',n:'Pop',kind:'box',home:[9.1,3.3],int:5,
+  d:'Lives in the music box in Backstage. Switch to camera 2 and wind it (W). If it ever runs out, nothing stops him.',
+  tip:'Keep the music box wound. Top it up on cam 2 whenever things are quiet.',
+  spr:mk(['....rrrr....','...ryyyyr...','..wwwwwwww..','.wkkwwwwkkw.','.wkewwwwekw.','.wwwwrrwwww.','.wrwwwwwwrw.','.wwrrrrrrww.','..wwwwwwww..','.bybybybyby.','.aaaaaaaaaa.','.mmmmmmmmmm.'])},
+ {id:'clyde',n:'Clyde Crab',kind:'path',home:[8.3,19.6],int:5,light:1,
+  d:'Crab from the Party Room who ignores doors. Shine the left light on him for 1.5 seconds to scare him off.',
+  tip:'Doors don\'t stop Clyde. Hold the left light on him until he scuttles away.',
+  path:['party','westhall','wdoor'],
+  spr:mk(['rr........rr','r.r......r.r','rrr.w..w.rrr','.r..k..k..r.','..rrrrrrrr..','.rrrrrrrrrr.','rrrkrrrrkrrr','rrrrrrrrrrrr','.rrrrrrrrrr.','r.r.r..r.r.r','r..r....r..r','............'])},
+ {id:'mimi',n:'Mimi the Mime',kind:'path',home:[16.1,2.5],int:5,camMove:1,
+  d:'Silent mime on the stage. Only moves while your cameras are on, and heads for the right door.',
+  tip:'Mimi moves only while the cameras are up. Spend less time on camera and check the right light.',
+  path:['stage','dining','easthall','edoor'],
+  spr:mk(['...kkkkk....','..kkkkkkk...','..wwwwwwww..','.wwkwwwwkww.','.wkewwwwekw.','.wwwwwwwwww.','.wwwrrrrwww.','..wwwwwwww..','.kwkwkwkwkw.','.wkwkwkwkwk.','..kk....kk..','..ww....ww..'])},
+ {id:'stan',n:'Static Stan',kind:'stan',int:6,
+  d:'TV-headed glitch that pops up on random cameras. Look at him for more than 1.5 seconds and he fries your cameras for 6 seconds.',
+  tip:'',
+  spr:mk(['..k......k..','...k....k...','.zzzzzzzzzz.','.zswswswswz.','.zwswswswsz.','.zswswswswz.','.zzzzzzzzzz.','....zssz....','..ssssssss..','..s.ssss.s..','....s..s....','...kk..kk...'])},
+ {id:'bubbles',n:'Bubbles',kind:'path',home:[27.8,18.8],int:6,both:1,
+  d:'Octopus in the Dining Hall. Her tentacles reach both doors at once, so you have to shut both.',
+  tip:'When Bubbles shows at a door, close BOTH doors.',
+  path:['dining','easthall','bdoor'],
+  spr:mk(['...cccccc...','..cccccccc..','.cccccccccc.','.ccweccewcc.','.cccccccccc.','.ccccffcccc.','..cccccccc..','.cfcfcfcfcf.','c.c.c.c.c.c.','c.c.c.c.c.c.','.c.c.c.c.c.c','............'])},
+ {id:'hollow',n:'Hollow',kind:'hollow',spot:[13.3,28.1],
+  d:'An empty gold Gary suit. Sometimes slumps in your office when you put the cameras down. Flip them back up fast.',
+  tip:'If the empty suit appears in your office, turn the cameras on immediately.',
+  spr:mk(['..aaaaaaaa..','.amaaaaaama.','akkaaaaaakka','aaaaaaaaaaaa','awkwkwkwkwka','akkkkkkkkkka','.aaaaaaaaaa.','.ammmmmmmma.','aa.ammmma.aa','aa.aaaaaa.aa','.mm......mm.','............'])},
+ {id:'echo',n:'Echo',kind:'path',int:5,invis:1,
+  d:'Never shows on camera or in the hall lights. Follow the footsteps and listen for breathing at a door.',
+  tip:'Echo is invisible. Listen for breathing on the left or right and shut that door.',
+  paths:[['arcade','party','westhall','wdoor'],['stage','dining','easthall','edoor']],
+  spr:mk(['...vvvvvv...','..vvvvvvvv..','.vvvvvvvvvv.','.vvwvvvvwvv.','.vvvvvvvvvv.','.vvvkkkkvvv.','..vvvvvvvv..','.vvvvvvvvvv.','vvvvvvvvvvvv','vv.vvvvvv.vv','...vv..vv...','...vv..vv...'])},
+ {id:'tix',n:'Mr. Tix',kind:'tix',spot:[19.6,27.9],int:8,
+  d:'Walks into the office after 2 AM. While he is there, touch nothing at all until he leaves.',
+  tip:'When Mr. Tix is in the office, don\'t press anything until he walks out.',
+  spr:mk(['...kkkkkk...','...kkkkkk...','...kaaaak...','.kkkkkkkkkk.','..ssssssss..','..seksseks..','..ssssssss..','..sskkkkss..','.kkkaaaakkk.','kkkkawwakkkk','kk.kkkkkk.kk','...kk..kk...'])}
 ];
-const LV=[[3,3,3,0,0],[5,5,4,0,4],[7,7,6,4,6],[10,9,8,7,8],[13,12,11,10,11],[17,16,15,14,15]];
+const CHI=Object.fromEntries(CH.map(c=>[c.id,c]));
+//            spr pen gar hat tan fiz nib pop cly mim sta bub hol ech tix
+const LV=[[3,3,3,0,0,0,0,0,0,0,0,0,0,0,0],
+          [5,5,4,0,4,3,3,0,0,0,0,0,0,0,0],
+          [6,6,5,4,5,4,4,4,4,0,0,0,0,0,0],
+          [7,7,6,5,6,5,5,5,5,5,5,5,0,0,0],
+          [8,8,7,6,7,6,6,6,6,6,6,6,5,5,5],
+          [11,11,10,9,10,9,8,9,9,9,8,9,8,8,8]];
+let custom=CH.map(()=>5);try{const s=JSON.parse(localStorage.getItem('ggns-custom'));if(Array.isArray(s)&&s.length===CH.length)custom=s.map(v=>Math.max(0,Math.min(20,+v||0)))}catch(e){}
 const LINES={1:[[1,'Phone: "Hey! Welcome to Gator Gary\'s. Night shift is easy... mostly."'],[8,'"Click a room on the map, or press 1-9, to check its camera."'],[16,'"Doorways are blind spots. Flash the hall light; if someone\'s there, shut the door."'],[24,'"Gary gets out of the Workshop sometimes. Just stare him down on camera and he backs off."'],[33,'"Doors and lights drain power. Run out and, well... don\'t run out."']],
- 2:[[2,'"Night two. Something\'s been crawling in the vents. Camera 9. Seal whichever grate it comes down."']],
- 3:[[2,'"Hattie\'s awake in the Dining Hall. She only moves when nobody\'s watching. If you hear laughing, she moved."']],
- 4:[[2,'"Power\'s flaky tonight. Everything drains faster. Stay sharp."']],
- 5:[[2,'"Last night of the week. They\'re... very active. See you at six. Probably."']],
+ 2:[[2,'"Night two. Something\'s crawling in the vents. Camera 9. Seal whichever grate it comes down."'],[11,'"Fizz gets restless if nobody checks the Arcade, cam 4. If you hear running, shut the left door!"'],[20,'"And Nibbles chews cables. He won\'t hurt you, but keep the left door shut or he eats your power."']],
+ 3:[[2,'"Hattie\'s awake in the Dining Hall. She only moves when nobody\'s watching. If you hear laughing, she moved."'],[11,'"There\'s a music box in Backstage. Switch to cam 2 and press W to wind it. Never let it run out."'],[20,'"Clyde the crab doesn\'t care about doors. Shine the left light on him until he scuttles off."']],
+ 4:[[2,'"Mimi only moves while your cameras are on. Don\'t stare at the screen all night."'],[11,'"If a TV-headed thing shows up on a camera, switch away. Fast."'],[20,'"Bubbles reaches both doors at once. When you see her, close both."']],
+ 5:[[2,'"If you ever see an empty gold suit in your office, flip the cameras up right away."'],[11,'"Echo never shows on camera. Listen for footsteps and breathing at the doors."'],[20,'"And if Mr. Tix walks in... don\'t touch anything until he leaves."']],
  6:[[2,'"...This shift isn\'t on the schedule. Who let you in?"']]};
-const TIPS=['Sprocket comes down the left side. Flash the left light once he reaches the West Hall.','Penny comes in from the east. Check the right light when the Dining Hall is empty.','Stare at Gary\'s camera for 3 seconds to push him back a room before he reaches the West Hall.','Hattie only moves while unwatched. Keep an eye on the Dining Hall and the East Hall.','Watch camera 9. Tangles can cross between shafts, so seal the grate it actually reaches.'];
 
 /* ---------- map art ---------- */
 let seed=7;const srnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -226,13 +302,15 @@ function drawBase(){
  for(let i=0;i<3;i++)for(let j=0;j<2;j++){const x=t(12+i*3.5),y=t(6.2+j*2.4),w=t(2.5),h=t(1.4);R2(x-5,y+4,4,h-8,'#5a2a1a');R2(x+w+1,y+4,4,h-8,'#5a2a1a');table(x,y,w,h);hat(x+6,y+5,'#4fe3ff');hat(x+w-7,y+h-11,'#ffd84a');pizza(x+w/2,y+h/2)}
  // workshop
  R2(t(1),t(4)+2,t(2),12,'#6b4a2e');R2(t(1)+4,t(4)+4,6,3,'#a9b3c2');R2(t(2)+4,t(4)+5,8,2,'#ffd84a');R2(t(1)+2,t(1)+2,4,10,'#3a2f26');
- // backstage
+ // backstage + music box
  R2(t(5),t(1),t(5),10,'#3a2f26');[['#3d7bff',5.8],['#ffd84a',7],['#ff6fb5',8.2],['#4fbf4a',9.3]].forEach(([c,a])=>{R2(t(a)-4,t(1)+1,9,8,c);R2(t(a)-2,t(1)+3,2,2,'#fff');R2(t(a)+1,t(1)+3,2,2,'#fff')});
  R2(t(5.5),t(3.6),t(3),10,'#6b4a2e');R2(t(6),t(3.6)+2,6,4,'#a9b3c2');
- // arcade
+ {const x=t(9.1),y=t(3.3);R2(x-9,y-1,18,14,'#d9a93a');R2(x-9,y-1,18,3,'#f0c860');for(let i=-7;i<9;i+=5)R2(x+i,y+3,2,9,'#c9343c');R2(x+9,y+3,4,2,'#8a6a1a');R2(x+12,y+1,2,6,'#8a6a1a')}
+ // arcade + Fizz's booth
  [1.2,2.9,4.6,6.3,8].forEach((a,k)=>{const x=t(a),y=t(6.1);R2(x,y,22,26,'#24245e');R2(x,y,22,3,'#3b3b8a');R2(x+4,y+5,14,10,['#3ff0e0','#ff5fa2','#ffd84a'][k%3]);R2(x+6,y+18,3,3,'#e0393e');R2(x+13,y+18,4,2,'#ddd')});
  R2(t(7.6),t(10.3),t(1.6),t(2),'#c94f8a');R2(t(7.6)+3,t(10.3)+3,t(1.6)-6,14,'#9fe9ff');R2(t(7.6)+10,t(10.3)+5,4,4,'#ffd84a');
  R2(t(1.5),t(10.6),t(3),t(1.6),'#1d6b3a');R2(t(1.5)+2,t(10.6)+2,t(3)-4,t(1.6)-4,'#2a8a4c');R2(t(3),t(11.4),3,3,'#fff');
+ {const x=t(4.7),y=t(9.7),w=t(2.4),h=t(2.9);R2(x,y,w,h,'#24163a');R2(x,y,w,5,'#3a1d5a');for(let i=0;i<w;i+=4)R2(x+i,y+5,2,h-5,'#7a2bb8');R2(x+w/2-1,y+5,2,h-5,'#24163a');bx.fillStyle='#ff9a2e';bx.font='6px "Press Start 2P"';bx.textAlign='center';bx.textBaseline='top';bx.fillText('FIZZ',x+w/2,y)}
  // party room
  [[3,15.5],[6.2,17.8]].forEach(([a,b])=>{const x=t(a),y=t(b);table(x,y,t(3),t(1.6));hat(x+7,y+5,'#ff5fa2');hat(x+t(3)-8,y+12,'#7cff6b');pizza(x+t(1.5),y+t(.8))});
  balloon(t(8.6),t(15),'#ff5fa2');balloon(t(9.2),t(15.6),'#4fe3ff');balloon(t(2.8),t(19.4),'#ffd84a');
@@ -268,6 +346,7 @@ function humOn(){if(!ac||hum)return;const o=ac.createOscillator(),g=ac.createGai
 function humOff(){if(hum){try{hum.stop()}catch(e){}hum=null}}
 const later=(ms,f)=>setTimeout(f,ms);
 const OC=[16.5,26.5];
+const panOf=l=>l==='wdoor'?-.8:l==='edoor'?.8:0;
 function near([x,y]){const d=Math.hypot(x-OC[0],y-OC[1]);return[Math.max(.03,.28-d*.011),(x-OC[0])/OC[0]]}
 function steps(p){const [v,pan]=near(p);noise(.07,v,pan,350);later(190,()=>noise(.07,v,pan,300))}
 function rattle(p){const [v,pan]=near(p);[0,90,180,270].forEach(ms=>later(ms,()=>noise(.06,v*.9,pan,2600+rand()*1500)))}
@@ -275,24 +354,26 @@ function laugh(p){const [v,pan]=near(p);[0,260,520].forEach((ms,i)=>later(ms,()=
 function doorSnd(p){noise(.25,.35,p,500);tone(90,.25,'square',.12,p,-40)}
 function bang(p){[0,170,340].forEach(ms=>later(ms,()=>{noise(.18,.55,p,180);tone(60,.15,'square',.15,p,-20)}))}
 function clang(p){[0,120,240,360].forEach(ms=>later(ms,()=>{noise(.12,.45,p,3200);tone(520+rand()*200,.12,'triangle',.08,p)}))}
+function breath(p){noise(.9,.13,p,450);later(1000,()=>noise(.7,.09,p,380))}
+function hiss(p){noise(.5,.3,p,5200)}
 function screech(){[0,1,2,3].forEach(i=>tone(380+i*137,1.3,'sawtooth',.11,0,900));noise(1.3,.5,0,2500)}
 function chime(){[523,659,784,1047,784,1047].forEach((f,i)=>later(i*220,()=>tone(f,.5,'triangle',.18)));later(1400,()=>noise(1,.12,0,2200))}
 const MB=[659,587,523,587,659,659,659,0,587,587,587,0,659,784,784];
 function musicBox(i=0){if(!S.out||S.state!=='play')return;if(MB[i%MB.length])tone(MB[i%MB.length]*1.5,.3,'triangle',.07,.7);later(330,()=>musicBox(i+1))}
 
 /* ---------- game ---------- */
-const S={state:'title',night:1,time:0,power:100,dl:0,dr:0,ll:0,lr:0,mon:0,cam:3,v:[0,0,0],va:[0,0,0],da:[0,0],out:0,outT:0,outK:0,stat:0,lines:[],byOut:0};
+const S={state:'title',night:1,time:0,power:100,dl:0,dr:0,ll:0,lr:0,mon:0,cam:3,v:[0,0,0],va:[0,0,0],da:[0,0],out:0,outT:0,outK:0,stat:0,lock:0,lines:[],byOut:0};
 let best=1;try{best=Math.min(6,Math.max(1,+localStorage.getItem('ggns-night')||1))}catch(e){}
 const usage=()=>1+S.dl+S.dr+S.ll+S.lr+S.mon+S.v[0]+S.v[1]+S.v[2];
 const camRoom=()=>CAMS[S.cam];
-const locOf=c=>c.vent?c.node:c.path[c.i];
+const nightName=n=>n===7?'Custom':String(n);
 function camRects(id){if(id==='vents')return VENTS;if(id==='westhall')return[[2,23,6,7]];if(id==='easthall')return[[25,23,5,7]];return[ROOMS[id].r]}
 function spot(c,k){
- if(c.vent)return VP[c.node];
+ if(c.kind==='vent')return VP[c.node];
  const loc=c.path[c.i];
- if(c.i===0)return c.home;
- if(loc==='wdoor')return[9.4,27];if(loc==='edoor')return[23.6,27];
- const [x,y,w,h]=camRects(loc)[0];const o=[[-1.6,0],[1.6,0],[0,1],[0,-1],[0,0]][k];
+ if(c.i===0&&c.home)return c.home;
+ if(DOORSPOT[loc])return DOORSPOT[loc];if(loc==='bdoor')return DOORSPOT.edoor;
+ const [x,y,w,h]=camRects(loc)[0];const o=[[-1.6,0],[1.6,0],[0,1],[0,-1],[-1.6,1],[1.6,-1],[0,0]][k%7];
  return[x+w/2+o[0]*(w<4?.2:w<7?.6:1),y+h/2+o[1]];
 }
 function say(s){const l=$('log');l.textContent=s;l.classList.remove('flash');void l.offsetWidth;l.classList.add('flash')}
@@ -300,9 +381,10 @@ function clock(){const h=Math.min(6,Math.floor(S.time/HOUR));return(h?h:12)+' AM
 
 function startNight(n){
  initAudio();
- Object.assign(S,{state:'intro',night:n,time:0,power:100,dl:0,dr:0,ll:0,lr:0,mon:0,cam:3,v:[0,0,0],va:[0,0,0],da:[0,0],out:0,stat:0,byOut:0,lines:(LINES[n]||[]).slice()});
- CH.forEach((c,i)=>{c.lv=LV[n-1][i];c.i=0;c.node='ve';c.st=0;c.t=c.int*(1+rand());c.dt=0});
- showOv(`<div class="panel"><h2>Night ${n}<span>12:00 AM</span></h2><p>Each hour lasts 50 real seconds. Survive 5 minutes.</p></div>`);
+ Object.assign(S,{state:'intro',night:n,time:0,power:100,dl:0,dr:0,ll:0,lr:0,mon:0,cam:3,v:[0,0,0],va:[0,0,0],da:[0,0],out:0,stat:0,lock:0,byOut:0,lines:(LINES[n]||[]).slice()});
+ const lv=n===7?custom:LV[n-1];
+ CH.forEach((c,i)=>{Object.assign(c,{lv:lv[i],i:0,node:'ve',st:0,lt:0,t:(c.int||5)*(1+rand()),dt:0,m:c.kind==='box'?100:0,run:0,out:0,on:0,room:null,br:0,bp:0});if(c.paths)c.path=c.paths[rand()*2|0]});
+ showOv(`<div class="panel"><h2>${n===7?'Custom night':'Night '+n}<span>12:00 AM</span></h2><p>Each hour lasts 50 real seconds. Survive 5 minutes.</p></div>`);
  updBtns();
  later(1800,()=>{if(S.state==='intro'){S.state='play';$('ov').hidden=true;humOn()}});
 }
@@ -310,20 +392,73 @@ function move(c,ni){
  const from=c.path[c.i],to=c.path[ni];c.i=ni;
  if(S.mon&&(camRoom()===from||camRoom()===to))S.stat=1;
  const p=spot(c,CH.indexOf(c));if(c.laugh)laugh(p);else steps(p);
- if(to==='wdoor'||to==='edoor')c.dt=7-Math.min(4,c.lv/5)+rand()*3;
+ if(isDoor(to)){c.dt=c.light?9+rand()*3:7-Math.min(4,c.lv/5)+rand()*3;c.br=0;c.lt=0}
 }
-function ventAI(c,dt,grace){
- const n=c.node;
- if(n[1]==='d'){c.dt-=dt;if(c.dt>0)return;const k='LMR'.indexOf(n[0]);
-  if(S.v[k]){clang((SHAFT[k]+1-OC[0])/OC[0]);c.node=rand()<.25?'vD':'ve';say(`Something claws at the ${VN[k]} vent grate... then scrambles away.`)}else kill(c);return}
- c.t-=dt;if(c.t>0)return;c.t=c.int*(.8+rand()*.4);
- if(S.time<grace||rand()*20>=c.lv)return;
- let nx;
- if(n==='ve')nx='vt';else if(n==='vt')nx='LMR'[rand()*3|0]+'1';else if(n==='vD')nx='L2';
- else{const s=n[0],adj=s==='M'?(rand()<.5?'L':'R'):'M';nx=n[1]==='1'?(rand()<.7?s+'2':adj+'2'):(rand()<.72?s+'d':adj+'2')}
- c.node=nx;if(S.mon&&camRoom()==='vents')S.stat=.6;rattle(VP[nx]);
- if(nx[1]==='d')c.dt=6-Math.min(3,c.lv/6)+rand()*2.5;
-}
+function retreat(c,i){c.i=i;c.st=0;c.lt=0;c.t=(c.int||5)*(1+rand());if(c.paths&&i===0)c.path=c.paths[rand()*2|0];if(S.mon)S.stat=1}
+const AI={
+ path(c,dt,grace){
+  const loc=c.path[c.i],watched=S.mon&&camRoom()===loc;
+  if(isDoor(loc)){
+   const side=loc==='wdoor'?'left':loc==='edoor'?'right':'both';
+   if(c.invis){c.br-=dt;if(c.br<=0){c.br=2.2;breath(panOf(loc))}}
+   if(c.light&&(loc==='wdoor'?S.ll:S.lr)){c.lt+=dt;if(c.lt>=1.5){hiss(panOf(loc));retreat(c,0);say('Clyde hisses at the light and scuttles back to the Party Room.');return}}
+   c.dt-=dt;if(c.dt>0)return;
+   if(c.light){kill(c);return}
+   const closed=loc==='bdoor'?(S.dl&&S.dr):loc==='wdoor'?S.dl:S.dr;
+   if(c.steal){if(closed){noise(.2,.2,-.8,1500);say('Something scratches at the left door, then scurries off.')}else{S.power=Math.max(0,S.power-8);noise(.4,.3,-.6,4000);tone(300,.3,'square',.06,-.6,-200);say('Nibbles chewed through a cable! -8% power.')}retreat(c,0);return}
+   if(!closed){kill(c);return}
+   if(loc==='bdoor'){bang(-.8);bang(.8);retreat(c,0);say('Tentacles slap both doors... then slither back to the Dining Hall.');return}
+   bang(panOf(loc));const home=c.freeze||c.invis||c.path[0]==='stage';retreat(c,home?0:1);
+   say(c.path[0]==='stage'&&!c.invis?`Something pounds on the ${side} door... then clanks all the way back to the stage.`:`Something pounds on the ${side} door... then shuffles away.`);
+   return}
+  if(c.push){if(watched&&c.i>0){c.st+=dt;if(c.st>=PUSH){c.st=0;c.i--;S.stat=1;tone(220,.4,'sawtooth',.1,0,-120);say(`Gary flinches and backs off into the ${ROOMS[c.path[c.i]].n}.`)}}else c.st=0}
+  c.t-=dt;if(c.t>0)return;c.t=c.int*(.8+rand()*.4);
+  if(S.time<grace)return;
+  if((c.freeze||c.push)&&watched)return;
+  if(c.camMove&&!S.mon)return;
+  if(rand()*20<c.lv)move(c,c.i+1);else if(!c.push&&c.i>1&&rand()<.08)move(c,c.i-1);
+ },
+ vent(c,dt,grace){
+  const n=c.node;
+  if(n[1]==='d'){c.dt-=dt;if(c.dt>0)return;const k='LMR'.indexOf(n[0]);
+   if(S.v[k]){clang((SHAFT[k]+1-OC[0])/OC[0]);c.node=rand()<.25?'vD':'ve';say(`Something claws at the ${VN[k]} vent grate... then scrambles away.`)}else kill(c);return}
+  c.t-=dt;if(c.t>0)return;c.t=c.int*(.8+rand()*.4);
+  if(S.time<grace||rand()*20>=c.lv)return;
+  let nx;
+  if(n==='ve')nx='vt';else if(n==='vt')nx='LMR'[rand()*3|0]+'1';else if(n==='vD')nx='L2';
+  else{const s=n[0],adj=s==='M'?(rand()<.5?'L':'R'):'M';nx=n[1]==='1'?(rand()<.7?s+'2':adj+'2'):(rand()<.72?s+'d':adj+'2')}
+  c.node=nx;if(S.mon&&camRoom()==='vents')S.stat=.6;rattle(VP[nx]);
+  if(nx[1]==='d')c.dt=6-Math.min(3,c.lv/6)+rand()*2.5;
+ },
+ run(c,dt,grace){
+  if(c.run){c.rt-=dt;if(c.rt>0){c.fs-=dt;if(c.fs<=0){c.fs=.16;noise(.05,.3,-.7,420)}return}
+   c.run=0;c.m=0;if(S.dl){bang(-.8);S.power=Math.max(0,S.power-4);say('Fizz slams into the left door and stomps back to the Arcade. (-4% power)')}else kill(c);return}
+  if(S.time<grace)return;
+  if(S.mon&&camRoom()==='arcade')c.m=Math.max(0,c.m-20*dt);else c.m+=(.4+c.lv*.25)*dt;
+  if(c.m>=100){c.run=1;c.rt=3;c.fs=0;if(S.mon&&camRoom()==='arcade')S.stat=1;say('Something is SPRINTING down the left side!')}
+ },
+ box(c,dt){
+  if(c.out){c.ot-=dt;if(c.ot<=0)kill(c);return}
+  c.m-=dt*(.25+c.lv*.1);
+  if(c.m<25){c.bp-=dt;if(c.bp<=0){c.bp=2;tone(880,.08,'square',.05,-.3)}}
+  if(c.m<=0){c.m=0;c.out=1;c.ot=4;say('The music box ran out. Pop is coming...');[523,659,784,1047].forEach((f,i)=>later(i*150,()=>tone(f,.2,'square',.1)))}
+ },
+ stan(c,dt,grace){
+  if(c.room){c.at-=dt;
+   if(S.mon&&camRoom()===c.room){c.seen+=dt;S.stat=Math.max(S.stat,.6);
+    if(c.seen>=1.5){c.room=null;S.mon=0;S.lock=6;S.power=Math.max(0,S.power-3);noise(.8,.4,0,1500);say('Static Stan fried the cameras! Rebooting for 6 seconds. (-3% power)');updBtns();return}}
+   if(c.at<=0)c.room=null;return}
+  c.t-=dt;if(c.t>0)return;c.t=c.int*(.8+rand()*.4);if(S.time<grace)return;
+  if(rand()*20<c.lv){const rs=['workshop','backstage','stage','arcade','party','westhall','dining','easthall'];c.room=rs[rand()*rs.length|0];c.at=6;c.seen=0;noise(.3,.04,0,6000)}
+ },
+ hollow(c,dt){if(!c.on)return;if(S.mon){c.on=0;tone(90,.4,'sine',.1);return}c.ht-=dt;if(c.ht<=0)kill(c)},
+ tix(c,dt){
+  if(c.on){c.ht-=dt;if(c.ht<=0){c.on=0;say('Mr. Tix tips his hat and walks out.')}return}
+  c.t-=dt;if(c.t>0)return;c.t=c.int*(.8+rand()*.4);
+  if(S.time<HOUR*2||CHI.hollow.on)return;
+  if(rand()*20<c.lv*.5){c.on=1;c.ht=6;tone(55,1.2,'sawtooth',.15);say('Mr. Tix is standing in your office. Don\'t touch ANYTHING until he leaves.')}
+ }
+};
 function update(dt){
  if(S.state!=='play')return;
  S.time+=dt;
@@ -331,67 +466,68 @@ function update(dt){
  while(S.lines.length&&S.lines[0][0]<=S.time)say(S.lines.shift()[1]);
  for(let k=0;k<2;k++)S.da[k]+=([S.dl,S.dr][k]-S.da[k])*Math.min(1,dt*14);
  for(let k=0;k<3;k++)S.va[k]+=(S.v[k]-S.va[k])*Math.min(1,dt*14);
- S.stat=Math.max(0,S.stat-dt*1.6);
- if(S.out){S.outT+=dt;if(S.outT>S.outK)kill(CH[3],1);return}
- S.power-=dt*.1*usage()*(S.night>=4?1.15:1);
+ S.stat=Math.max(0,S.stat-dt*1.6);S.lock=Math.max(0,S.lock-dt);
+ if(S.out){S.outT+=dt;if(S.outT>S.outK)kill(CHI.hattie,1);return}
+ S.power-=dt*.1*usage()*(S.night===6||S.night===7?1.1:1);
  if(S.power<=0){S.power=0;powerOut();return}
  const grace=S.night<=2?15:6;
- for(const c of CH){
-  if(!c.lv)continue;
-  if(c.vent){ventAI(c,dt,grace);if(S.state!=='play')return;continue}
-  const loc=c.path[c.i],watched=S.mon&&camRoom()===loc;
-  if(loc==='wdoor'||loc==='edoor'){
-   c.dt-=dt;if(c.dt>0)continue;
-   if(loc==='wdoor'?S.dl:S.dr){bang(loc==='wdoor'?-.8:.8);const home=c.freeze||c.path[0]==='stage';c.i=home?0:1;c.st=0;c.t=c.int*(1+rand());if(S.mon)S.stat=1;say(c.path[0]==='stage'?`Something pounds on the ${loc==='wdoor'?'left':'right'} door... then clanks all the way back to the stage.`:`Something pounds on the ${loc==='wdoor'?'left':'right'} door... then shuffles away.`)}
-   else{kill(c);return}
-   continue}
-  if(c.push){if(watched&&c.i>0){c.st+=dt;if(c.st>=PUSH){c.st=0;c.i--;S.stat=1;tone(220,.4,'sawtooth',.1,0,-120);say(`Gary flinches and backs off into the ${ROOMS[c.path[c.i]].n}.`)}}else c.st=0}
-  c.t-=dt;if(c.t>0)continue;c.t=c.int*(.8+rand()*.4);
-  if(S.time<grace)continue;
-  if((c.freeze||c.push)&&watched)continue;
-  if(rand()*20<c.lv)move(c,c.i+1);else if(!c.push&&c.i>1&&rand()<.08)move(c,c.i-1);
- }
+ for(const c of CH){if(!c.lv)continue;AI[c.kind](c,dt,grace);if(S.state!=='play')return}
 }
+function tixCheck(){const x=CHI.tix;if(x.lv&&x.on){kill(x);return true}return false}
 function act(a){
  if(S.state!=='play'||S.out)return;initAudio();
+ if(tixCheck())return;
  if(a==='dl'||a==='dr'){S[a]^=1;doorSnd(a==='dl'?-.8:.8)}
  else if(a==='ll'||a==='lr'){S[a]^=1;const p=a==='ll'?-.6:.6;tone(1400,.04,'square',.04,p);
-  const door=a==='ll'?'wdoor':'edoor';if(S[a]&&CH.some(c=>c.lv&&!c.vent&&c.path[c.i]===door))tone(150,.6,'sawtooth',.14,p,-60)}
- else if(a==='mon'){S.mon^=1;noise(.12,.08,0,3000)}
+  const door=a==='ll'?'wdoor':'edoor';if(S[a]&&CH.some(c=>c.lv&&c.path&&!c.invis&&(c.path[c.i]===door||c.path[c.i]==='bdoor')))tone(150,.6,'sawtooth',.14,p,-60)}
+ else if(a==='mon'){
+  if(!S.mon&&S.lock>0){say(`Cameras rebooting... ${Math.ceil(S.lock)}s`);return}
+  S.mon^=1;noise(.12,.08,0,3000);
+  const h=CHI.hollow;if(!S.mon&&h.lv&&!h.on&&!CHI.tix.on&&rand()*20<h.lv*.6){h.on=1;h.ht=2.6;tone(70,.8,'sine',.14)}}
+ else if(a==='wind'){const p=CHI.pop;if(!p.lv||p.out)return;if(!(S.mon&&S.cam===2)){say('Switch to camera 2 to wind the music box.');return}p.m=Math.min(100,p.m+12);tone(1100+rand()*300,.04,'square',.05,-.4)}
  else if(a[0]==='v'){const k=+a[1];S.v[k]^=1;const p=(SHAFT[k]+1-OC[0])/OC[0];noise(.2,.3,p,900);tone(140,.18,'square',.08,p,-50)}
  updBtns();
 }
-function setCam(n){if(S.state!=='play'||S.out)return;S.cam=n;S.mon=1;S.stat=.5;noise(.1,.08,0,3000);updBtns()}
+function setCam(n){if(S.state!=='play'||S.out)return;if(tixCheck())return;if(S.lock>0){say(`Cameras rebooting... ${Math.ceil(S.lock)}s`);return}S.cam=n;S.mon=1;S.stat=.5;noise(.1,.08,0,3000);updBtns()}
 function powerOut(){
- Object.assign(S,{out:1,dl:0,dr:0,ll:0,lr:0,mon:0,v:[0,0,0],outT:0,outK:8+rand()*12});
+ Object.assign(S,{out:1,dl:0,dr:0,ll:0,lr:0,mon:0,v:[0,0,0],outT:0,outK:8+rand()*12});CHI.tix.on=0;CHI.hollow.on=0;
  humOff();tone(300,1.6,'sawtooth',.15,0,-260);say('The power is out. Something is humming a tune at the right door...');updBtns();later(3000,()=>musicBox());
 }
 function kill(c,byOut=0){
+ if(S.state!=='play')return;
  S.state='scare';S.byOut=byOut;humOff();
  const g=$('sc').getContext('2d');g.clearRect(0,0,12,12);g.drawImage(c.spr,0,0);
  $('scare').classList.add('show');screech();
  later(1500,()=>{$('scare').classList.remove('show');S.state='dead';
-  showOv(`<div class="panel"><h2 class="dead">Game over</h2><p>${c.n} got you at ${clock()} on Night ${S.night}.</p><p class="small">${byOut?'The power ran out. Close doors and vents only when something is actually there.':TIPS[CH.indexOf(c)]}</p><div class="row"><button class="big" data-go="retry">Retry night ${S.night}</button><button data-go="title">Title</button></div></div>`)});
+  showOv(`<div class="panel"><h2 class="dead">Game over</h2><p>${c.n} got you at ${clock()} on ${S.night===7?'the Custom Night':'Night '+S.night}.</p><p class="small">${byOut?'The power ran out. Close doors and vents only when something is actually there.':c.tip}</p><div class="row"><button class="big" data-go="retry">Retry</button><button data-go="title">Title</button></div></div>`)});
 }
 function win(){
  S.state='win';humOff();chime();
+ if(S.night===7){const sum=custom.reduce((a,b)=>a+b,0);showOv(`<div class="panel"><h2>6:00 AM<span>Custom night cleared</span></h2><p>Difficulty total: ${sum} / ${CH.length*20}</p><div class="row"><button class="big" data-go="custom">Custom night</button><button data-go="title">Title</button></div></div>`);return}
  if(S.night>=best&&S.night<6){best=S.night+1;try{localStorage.setItem('ggns-night',best)}catch(e){}}
  const fin=S.night===6,wk=S.night===5;
- showOv(`<div class="panel"><h2>6:00 AM<span>Night ${S.night} survived</span></h2><p>${fin?'You beat the shift that was never on the schedule. Hattie tips her hat.':wk?'Paycheck: $120.50. A sixth night has appeared on the roster...':'The ovens hum back to life. The band shuffles back to the stage.'}</p><div class="row">${fin?'<button class="big" data-go="title">Back to title</button>':`<button class="big" data-go="next">Start Night ${S.night+1}</button><button data-go="title">Title</button>`}</div></div>`);
+ showOv(`<div class="panel"><h2>6:00 AM<span>Night ${S.night} survived</span></h2><p>${fin?'You beat the shift that was never on the schedule. Hattie tips her hat.':wk?'Paycheck: $120.50. Night 6 and the Custom Night are now open...':'The ovens hum back to life. The band shuffles back to the stage.'}</p><div class="row">${fin?'<button class="big" data-go="custom">Custom night</button><button data-go="title">Title</button>':`<button class="big" data-go="next">Start Night ${S.night+1}</button><button data-go="title">Title</button>`}</div></div>`);
 }
-function showOv(h){const o=$('ov');o.innerHTML=h;o.hidden=false;const b=o.querySelector('button');if(b)b.focus({preventScroll:true})}
+function showOv(h){const o=$('ov');o.innerHTML=h;o.hidden=false;o.scrollTop=0;o.querySelectorAll('canvas[data-i]').forEach(k=>k.getContext('2d').drawImage(CH[+k.dataset.i].spr,0,0));const b=o.querySelector('button');if(b)b.focus({preventScroll:true})}
 function title(){S.state='title';updBtns();
- showOv(`<div class="panel"><h2>Gator Gary's<span>Night Shift</span></h2><p>Watch the cameras, light the halls, seal the vents, and make it to 6 AM without running out of power.</p><div class="row"><button class="big" data-go="new">Start Night 1</button>${best>1?`<button class="big" data-go="cont">Continue Night ${best}</button>`:''}</div><p class="small">A/D doors · Q/E lights · Z/X/C vents · Space cameras · 1–9 rooms</p></div>`)}
+ showOv(`<div class="panel"><h2>Gator Gary's<span>Night Shift</span></h2><p>Fifteen animatronics. Watch the cameras, light the halls, seal the vents, and make it to 6 AM without running out of power.</p><div class="row"><button class="big" data-go="new">Start Night 1</button>${best>1?`<button class="big" data-go="cont">Continue Night ${best}</button>`:''}${best>=6?'<button data-go="custom">Custom night</button>':''}</div><p class="small">A/D doors · Q/E lights · Z/X/C vents · W wind · Space cameras · 1–9 rooms</p></div>`)}
+function customPanel(){S.state='title';updBtns();
+ showOv(`<div class="panel" style="max-width:none"><h2>Custom night<span>Set each animatronic from 0 to 20</span></h2><div class="cn">${CH.map((c,i)=>`<label><canvas width="12" height="12" data-i="${i}"></canvas><span>${c.n}</span><input type="range" min="0" max="20" value="${custom[i]}" data-k="${i}" aria-label="${c.n} difficulty"><b id="cv${i}">${custom[i]}</b></label>`).join('')}</div><div class="row"><button data-go="p0">All 0</button><button data-go="p5">All 5</button><button data-go="p10">All 10</button><button data-go="p20">All 20</button></div><div class="row"><button class="big" data-go="cstart">Start custom night</button><button data-go="title">Back</button></div></div>`)}
+function saveCustom(){try{localStorage.setItem('ggns-custom',JSON.stringify(custom))}catch(e){}}
+$('ov').addEventListener('input',e=>{const k=e.target.dataset.k;if(k==null)return;custom[+k]=+e.target.value;$('cv'+k).textContent=e.target.value;saveCustom()});
 $('ov').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const v=g.dataset.go;
- if(v==='new')startNight(1);else if(v==='cont')startNight(best);else if(v==='next')startNight(S.night+1);else if(v==='retry')startNight(S.night);else title()});
+ if(v==='new')startNight(1);else if(v==='cont')startNight(best);else if(v==='next')startNight(S.night+1);else if(v==='retry')startNight(S.night);
+ else if(v==='custom')customPanel();else if(v==='cstart')startNight(7);
+ else if(v[0]==='p'&&/^p\d+$/.test(v)){custom=custom.map(()=>+v.slice(1));saveCustom();customPanel()}
+ else title()});
 
 /* ---------- controls ---------- */
 $('cams').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-c="${n}" aria-label="Camera ${n}: ${NAME(CAMS[n])}">${n}<br>${NAME(CAMS[n]).split(' ')[0]}</button>`).join('');
 $('cams').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)setCam(+b.dataset.c)});
 document.querySelectorAll('.ctrl').forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a)}));
 addEventListener('keydown',e=>{
- if(e.target.closest&&e.target.closest('#ov')&&(e.key==='Enter'||e.key===' '))return;
- const k=e.key.toLowerCase(),m={a:'dl',d:'dr',q:'ll',e:'lr',' ':'mon',s:'mon',z:'v0',x:'v1',c:'v2'};
+ if(!$('ov').hidden&&e.target.closest&&e.target.closest('#ov'))return;
+ const k=e.key.toLowerCase(),m={a:'dl',d:'dr',q:'ll',e:'lr',' ':'mon',s:'mon',z:'v0',x:'v1',c:'v2',w:'wind'};
  if(m[k]&&S.state==='play'){e.preventDefault();act(m[k])}
  else if(/^[1-9]$/.test(k)&&S.state==='play')setCam(+k);
 });
@@ -404,20 +540,23 @@ cv.addEventListener('pointerdown',e=>{
  for(const n in CAMS){if(CAMS[n]!=='vents'&&inR(x,y,ROOMS[CAMS[n]].r))return setCam(+n)}
 });
 function updBtns(){
- document.querySelectorAll('.ctrl [data-a]').forEach(b=>{const a=b.dataset.a,on=!!(a[0]==='v'?S.v[+a[1]]:S[a]);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ document.querySelectorAll('.ctrl [data-a]').forEach(b=>{const a=b.dataset.a;if(a==='wind')return;const on=!!(a[0]==='v'?S.v[+a[1]]:S[a]);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
  document.querySelectorAll('#cams [data-c]').forEach(b=>b.classList.toggle('on',!!S.mon&&+b.dataset.c===S.cam));
+ const wb=document.querySelector('[data-a=wind]'),pop=CHI.pop;wb.hidden=!(S.state!=='title'&&pop.lv);wb.classList.toggle('ready',!!(S.mon&&S.cam===2));
 }
 let hudKey='';
 function hud(){
- const p=Math.ceil(S.power),u=S.state==='title'||S.out?0:usage();
- const v=S.out?'NO POWER':S.mon?`CAM ${S.cam} · ${NAME(camRoom())}`:'Cams off';
- const el=Math.min(S.time,HOUR*6),hs=Math.ceil(HOUR-(el%HOUR))||HOUR,left=Math.ceil(HOUR*6-el);
- const key=[S.night,clock(),p,u,v,hs,left].join('|');if(key===hudKey)return;hudKey=key;
- $('hn').textContent=S.night;$('hc').textContent=clock();$('hp').textContent=p+'%';
+ const p=Math.ceil(S.power),u=S.state==='title'||S.out?0:usage(),pop=CHI.pop,showPop=S.state!=='title'&&pop.lv>0;
+ const v=S.out?'NO POWER':S.lock>0?`CAMERAS REBOOTING ${Math.ceil(S.lock)}s`:S.mon?`CAM ${S.cam} · ${NAME(camRoom())}`:'Cams off';
+ const el=Math.min(S.time,HOUR*6),hs=Math.ceil(HOUR-(el%HOUR))||HOUR,left=Math.ceil(HOUR*6-el),pm=Math.ceil(pop.m||0);
+ const key=[S.night,clock(),p,u,v,hs,left,showPop,pm,pop.out].join('|');if(key===hudKey)return;hudKey=key;
+ $('hn').textContent=nightName(S.night);$('hc').textContent=clock();$('hp').textContent=p+'%';
  $('hb').style.width=p+'%';$('hb').style.background=p>40?'var(--g)':p>15?'var(--y)':'var(--r)';
  const cls=u>=6?'u x':u>=4?'u h':'u';$('hu').innerHTML=[0,1,2,3,4,5,6,7,8].map(i=>`<span class="${i<u?cls:''}"></span>`).join('');
  $('hv').textContent=v;
  $('hs').textContent=Math.floor(S.time/HOUR)>=5?left+'s to 6 AM':hs+'s';$('hh').style.width=(100*(1-(el%HOUR)/HOUR))+'%';$('hl').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+ $('hud').classList.toggle('pop',showPop);$('hm').textContent=pop.out?'EMPTY':pm+'%';$('hmb').style.width=pm+'%';$('hmb').style.background=pm>50?'var(--g)':pm>25?'var(--y)':'var(--r)';$('hmw').classList.toggle('low',pm<=25);
+ updBtns();
 }
 
 /* ---------- render ---------- */
@@ -430,6 +569,7 @@ function darkness(alpha,holes,office,flick){
  cx.drawImage(dk,0,0);
 }
 function sprite(c,[x,y],j=0){x=t(x);y=t(y);cx.fillStyle='rgba(0,0,0,.45)';cx.fillRect(x-9,y+9,18,4);cx.drawImage(c.spr,Math.round(x-12+j),Math.round(y-12),24,24)}
+function meter([x,y],f,col){x=t(x);y=t(y);R2(x-14,y-20,28,5,'#0a0710',cx);R2(x-13,y-19,Math.max(0,Math.min(1,f))*26,3,col,cx)}
 function shutter(x,y,w,h,a,vert){
  if(a<=.02)return;
  if(vert){const hh=Math.round(h*a);R2(x+2,y,w-4,hh,'#7d8590',cx);for(let k=4;k<hh;k+=6)R2(x+2,y+k,w-4,1,'#5d646c',cx);R2(x+2,y+hh-4,w-4,4,'#ffd84a',cx);for(let k=0;k<w-4;k+=4)R2(x+2+k,y+hh-4,2,4,'#111',cx)}
@@ -450,19 +590,28 @@ function label(txt,x,y){cx.font='8px "Press Start 2P"';cx.textAlign='left';cx.te
 function render(now){
  cx.imageSmoothingEnabled=false;cx.drawImage(base,0,0);fixtures();guard(now);
  if(S.state==='title'||S.state==='win'||S.state==='dead'){
-  darkness(.82,[[11,1,11,5,.85],[1,1,2,4,.6],[23,3,6,4,.6],[15,11,3,2,.6]],1,.95);
-  CH.forEach((c,k)=>sprite(c,[c.home[0],c.home[1]+Math.sin(now*3+k)*.06]));return}
+  darkness(.82,[[11,1,11,5,.85],[1,1,2,4,.6],[23,3,6,4,.6],[15,11,3,2,.6],[4,9,4,4,.6],[5,1,5,4,.6],[7,18,3,3,.6],[26,17,3,4,.6]],1,.95);
+  CH.forEach((c,k)=>{if(c.home&&!c.invis)sprite(c,[c.home[0],c.home[1]+Math.sin(now*3+k)*.06])});return}
  const out=S.out,flick=out?0:(rand()<.02?.7:.98),holes=[];
  if(!out){if(S.ll)holes.push([...LIGHT.ll,.88]);if(S.lr)holes.push([...LIGHT.lr,.88]);if(S.mon)camRects(camRoom()).forEach(r=>holes.push([...r,.92]))}
  darkness(out?.97:.93,holes,!out,flick);
  if(!out){cx.fillStyle='rgba(255,170,80,.06)';cx.fillRect(t(11),t(23),t(11),t(7))}
  ['ll','lr'].forEach(k=>{if(S[k]&&!out){cx.fillStyle='rgba(255,230,140,.1)';cx.fillRect(...LIGHT[k].map(t))}});
- const cr=camRoom();
- CH.forEach((c,k)=>{if(!c.lv)return;const loc=locOf(c);
-  const vis=!out&&(c.vent?(S.mon&&cr==='vents'):((loc==='wdoor'&&S.ll)||(loc==='edoor'&&S.lr)||(S.mon&&loc===cr)));
-  if(vis)sprite(c,spot(c,k),S.mon&&rand()<.1?1:0)});
+ const cr=camRoom(),cam=S.mon&&!out,jit=()=>S.mon&&rand()<.1?1:0;
+ CH.forEach((c,k)=>{if(!c.lv)return;
+  if(c.kind==='vent'){if(cam&&cr==='vents')sprite(c,VP[c.node],jit());return}
+  if(c.kind==='run'){if(cam&&cr==='arcade'&&!c.run){sprite(c,c.home);meter(c.home,c.m/100,c.m>66?'#ff3b3b':'#ff9a2e')}return}
+  if(c.kind==='box'){if(cam&&cr==='backstage'){if(!c.out&&c.m<50)sprite(c,[c.home[0],c.home[1]-.6*(1-c.m/50)]);meter(c.home,c.m/100,c.m>50?'#7cff6b':c.m>25?'#ffd84a':'#ff3b3b')}return}
+  if(c.kind==='stan'){if(c.room&&cam&&cr===c.room){const [x,y,w,h]=camRects(c.room)[0];sprite(c,[x+w/2,y+h/2+.4],rand()*4-2);meter([x+w/2,y+h/2+.4],c.seen/1.5,'#ff3b3b')}return}
+  if(c.kind==='hollow'||c.kind==='tix'){if(c.on)sprite(c,c.spot,c.kind==='hollow'&&rand()<.2?1:0);return}
+  if(c.invis)return;
+  const loc=c.path[c.i];
+  if(loc==='bdoor'){if(!out&&S.ll)sprite(c,DOORSPOT.wdoor);if(!out&&S.lr)sprite(c,DOORSPOT.edoor);return}
+  const vis=!out&&((loc==='wdoor'&&S.ll)||(loc==='edoor'&&S.lr)||(cam&&loc===cr));
+  if(vis){const p=spot(c,k);sprite(c,p,cam&&loc===cr?jit():0);if(c.light&&c.lt>0)meter(p,c.lt/1.5,'#ffd84a');if(c.push&&c.st>0)meter(p,c.st/PUSH,'#7cff6b')}
+ });
  if(out&&S.outT>3&&Math.sin(now*5)>-.6){R2(t(23.6)-5,t(27)-2,3,2,'#fff6a0',cx);R2(t(23.6)+2,t(27)-2,3,2,'#fff6a0',cx)}
- if(S.mon&&!out){
+ if(cam){
   for(const n in CAMS){if(+n===S.cam)continue;const [x,y]=camRects(CAMS[n])[0];label(n,t(x)+1,t(y)+1)}
   const rs=camRects(cr);
   rs.forEach(([x,y,w,h])=>{x=t(x);y=t(y);w=t(w);h=t(h);
@@ -473,15 +622,17 @@ function render(now){
    if(cr!=='vents'){cx.strokeStyle='#7cff6b';cx.lineWidth=1;cx.strokeRect(x+.5,y+.5,w-1,h-1)}});
   const [lx,ly,lw]=rs[0].map(t);label('CAM '+S.cam,lx+1,ly+1);
   if(Math.sin(now*4)>0)R2(lx+lw-8,ly+3,5,5,'#ff3b3b',cx);
-  const g=CH[2];if(g.lv&&g.st>0&&g.path[g.i]===cr){const [gx,gy]=spot(g,2).map(t);R2(gx-14,gy-20,28,5,'#0a0710',cx);R2(gx-13,gy-19,26*Math.min(1,g.st/PUSH),3,'#7cff6b',cx)}
  }
+ if(S.lock>0&&!out){cx.fillStyle='rgba(255,255,255,.04)';for(let k=0;k<300;k++)cx.fillRect(rand()*W|0,rand()*H|0,2,1)}
+ if(CHI.tix.on&&!out){cx.fillStyle='rgba(120,0,0,.12)';cx.fillRect(0,0,W,H)}
  if(!out&&S.power<10&&rand()<.05){cx.fillStyle='rgba(0,0,0,.6)';cx.fillRect(0,0,W,H)}
 }
 let last=performance.now();
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(!document.hidden)update(dt);render(now/1000);hud();requestAnimationFrame(frame)}
 
 /* ---------- cast cards ---------- */
-$('cast').innerHTML=CH.map((c,i)=>`<div class="card"><canvas width="12" height="12" data-i="${i}"></canvas><div><h3>${c.n}</h3><p>${c.d}</p></div></div>`).join('');
+const firstNight=i=>{for(let n=0;n<LV.length;n++)if(LV[n][i])return n+1;return 7};
+$('cast').innerHTML=CH.map((c,i)=>`<div class="card"><canvas width="12" height="12" data-i="${i}"></canvas><div><h3>${c.n}</h3><p class="from">From night ${firstNight(i)}</p><p>${c.d}</p></div></div>`).join('');
 document.querySelectorAll('#cast canvas').forEach(k=>k.getContext('2d').drawImage(CH[+k.dataset.i].spr,0,0));
 
 drawBase();
