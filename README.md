@@ -14,14 +14,20 @@ Open `index.html` in a browser. No build step or install needed. Sound on is rec
 | --- | --- |
 | A / D | Left / right door |
 | Q / E | Left / right hall light |
+| Z / X / C | Left / middle / right vent door |
 | Space | Cameras on/off |
-| 0–9 | Switch camera (or click a room on the map) |
+| 1–9 | Switch camera (or click a room on the map; 9 = vents) |
+
+## The map
+
+The office sits at the bottom. Rooms run down both sides to the left and right doors, and a vent maze connects the Show Stage (and the Party Room) to three grates above the office desk.
 
 ## The band
 
-- **Gary the Gator**: leaves the stage and comes up the West Hall.
-- **Polly Parrot**: passes through the Kitchen (camera is audio only) and Restrooms to the East Hall.
-- **Sprocket**: robot pup in Prize Corner. Only moves while nobody is watching his camera.
-- **Madame Tock**: clockwork owl who takes the long way through the Arcade and Supply Closet.
+- **Sprocket** (blue): starts on stage, comes down the left side to the left door.
+- **Penny Canary** (yellow): starts on stage, comes through the Dining Hall to the right door.
+- **Gary the Gator** (green): starts in the Workshop. Stare at his camera for 3 seconds to push him back a room.
+- **Hattie Hippo** (pink): the boss, waiting in the Dining Hall. Only moves while unwatched, and laughs when she does.
+- **Tangles** (grey): crawls the vents and can switch shafts. Watch which grate it reaches and seal that vent door.
 
 Five nights of rising difficulty, plus a secret sixth. Progress is saved in your browser.
