@@ -83,6 +83,19 @@ kbd{display:block;font:inherit;opacity:.6;margin-top:5px;font-size:9px}
 .card h3{font:10px/1.4 "Press Start 2P",monospace;margin:0 0 4px;color:var(--ink)}
 .card .from{font:8px/1.4 "Press Start 2P",monospace;color:var(--y);margin:0 0 6px}
 .card p{margin:0;color:var(--mut);font-size:18px}
+.kick{font:10px/1.4 "Press Start 2P",monospace;color:var(--mut);margin:0}
+.panel.note,.panel.wide{max-width:none}
+.basics{text-align:left;margin:8px auto;max-width:520px;padding-left:1.2em}.basics b{color:var(--g);font-weight:400}
+.who{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;text-align:left;margin-top:12px}
+.wc{display:flex;gap:10px;background:#1a1226;border:3px solid var(--edge);border-radius:8px;padding:10px}
+.wc canvas{width:48px;height:48px;image-rendering:pixelated;flex:none}
+.wc h3,.item h3{font:10px/1.4 "Press Start 2P",monospace;margin:0 0 4px;color:var(--y)}
+.wc p,.item p{margin:0;font-size:18px;color:var(--ink)}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;text-align:left}
+.item{display:flex;flex-direction:column;gap:6px;background:#1a1226;border:3px solid var(--edge);border-radius:8px;padding:10px}
+.item .own{color:var(--mut);font-size:16px;margin-top:auto}
+.pay{margin:10px auto;border-collapse:collapse;font-size:20px;min-width:260px}.pay td{padding:2px 8px;text-align:left}.pay td+td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.pay .tot td{border-top:2px solid var(--y);color:var(--y)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 @media(max-width:900px){.deck{grid-template-columns:1fr}.info{grid-template-columns:1fr}.screen{max-width:100%}}
 @media(max-width:600px){kbd{display:none}}
 @media(prefers-reduced-motion:reduce){#scare,#sc,.log.flash{animation:none}}
@@ -142,6 +155,7 @@ kbd{display:block;font:inherit;opacity:.6;margin-top:5px;font-size:9px}
       <li>The vents end in three grates above your desk. Seal the one <b>Tangles</b> is crawling down.</li>
       <li>New animatronics wake up each night. Read their cards: each one breaks the rules in its own way.</li>
       <li>Every door, light, vent door and camera adds to <b>usage</b>. Run out of power and nothing closes.</li>
+      <li>Before each night the manager leaves a <b>note</b> on how to handle tonight's new animatronics. At 6 AM you get <b>paid</b>: shift pay, a bonus for power left and for every close call. Spend it at the <b>Prize Counter</b> shop on upgrades and one-night items.</li>
       <li>Beat Night 5 to unlock Night 6 and the <b>Custom Night</b>, where you set all fifteen difficulties.</li>
     </ol>
   </div>
@@ -152,7 +166,7 @@ kbd{display:block;font:inherit;opacity:.6;margin-top:5px;font-size:9px}
 </section>
 <script>
 {
-const T=16,C=31,R=31,W=C*T,H=R*T,HOUR=50,PUSH=3;
+const T=16,C=31,R=31,W=C*T,H=R*T,PUSH=3;
 const t=v=>v*T;
 const cv=document.getElementById('game'),cx=cv.getContext('2d');cv.width=W;cv.height=H;
 const base=document.createElement('canvas');base.width=W;base.height=H;const bx=base.getContext('2d');
@@ -254,6 +268,40 @@ const CH=[
   spr:mk(['...kkkkkk...','...kkkkkk...','...kaaaak...','.kkkkkkkkkk.','..ssssssss..','..seksseks..','..ssssssss..','..sskkkkss..','.kkkaaaakkk.','kkkkawwakkkk','kk.kkkkkk.kk','...kk..kk...'])}
 ];
 const CHI=Object.fromEntries(CH.map(c=>[c.id,c]));
+const HOW={sprocket:'Comes down the left side. When he reaches the West Hall, flash the left light and shut the left door. He goes back to the stage.',
+ penny:'Comes down the right side through the Dining Hall. Check the right light and shut the right door.',
+ gary:'Starts in the Workshop. Keep his camera on him for 3 seconds to push him back a room.',
+ hattie:'Only moves while nobody watches her. Check the Dining Hall and East Hall often; laughter means she moved.',
+ tangles:'Crawls the vents (camera 9) and can switch shafts. Close the vent door it reaches.',
+ fizz:'Check the Arcade (camera 4) regularly. If you hear running, shut the left door right away.',
+ nibbles:'Harmless, but keep the left door shut while he is at it or he eats 8% of your power.',
+ pop:'Go to camera 2 and press W to wind the music box. Never let it run out.',
+ clyde:'Doors do not stop him. Hold the left light on him for 1.5 seconds.',
+ mimi:'Only moves while your cameras are on. Use cameras in short bursts and check the right light.',
+ stan:'If a TV-headed robot shows up on a camera, switch away within 1.5 seconds.',
+ bubbles:'If she is at a door, close both doors.',
+ hollow:'If an empty gold suit appears in your office, turn the cameras on immediately.',
+ echo:'Invisible. Follow the footsteps and listen for breathing on the left or right, then shut that door.',
+ tix:'If he walks into your office, do not press anything until he leaves.'};
+CH.forEach(c=>c.how=HOW[c.id]);
+const SHOP=[
+ {id:'battery',n:'Bigger Battery',d:'Start every night with +10% power per level.',p:[60,120,200],max:3,perm:1},
+ {id:'doors',n:'Oiled Doors',d:'Doors and vent doors use 30% less power.',p:[150],max:1,perm:1},
+ {id:'cams',n:'Low-power Cameras',d:'Cameras use half the power.',p:[120],max:1,perm:1},
+ {id:'bulbs',n:'Bright Bulbs',d:'Hall lights use half the power and scare Clyde twice as fast.',p:[90],max:1,perm:1},
+ {id:'crank',n:'Auto-crank',d:'Each wind of the music box counts double, and it runs down 25% slower.',p:[100],max:1,perm:1},
+ {id:'alarm',n:'Door Sensors',d:'Beeps and warns you whenever something reaches a door or a vent grate.',p:[250],max:1,perm:1},
+ {id:'drink',n:'Energy Drink',d:'+20% power for your next night. Hold up to 3.',p:[40],max:3},
+ {id:'plush',n:'Lucky Gator Plush',d:'Scares off one attack during your next night (not a power-out).',p:[150],max:1},
+ {id:'clock',n:'Fast Clock',d:'Hours last 40 seconds instead of 50 for your next night. Hold up to 3.',p:[80],max:3}
+];
+const SV={money:0,up:{battery:0,doors:0,cams:0,bulbs:0,crank:0,alarm:0},inv:{drink:0,plush:0,clock:0}};
+try{const s=JSON.parse(localStorage.getItem('ggns-save'));if(s){SV.money=Math.max(0,Math.floor(+s.money||0));
+ for(const k in SV.up)SV.up[k]=Math.max(0,Math.min(SHOP.find(x=>x.id===k).max,Math.floor(+(s.up||{})[k]||0)));
+ for(const k in SV.inv)SV.inv[k]=Math.max(0,Math.min(SHOP.find(x=>x.id===k).max,Math.floor(+(s.inv||{})[k]||0)))}}catch(e){}
+function save(){try{localStorage.setItem('ggns-save',JSON.stringify(SV))}catch(e){}}
+const own=it=>it.perm?SV.up[it.id]:SV.inv[it.id];
+const CLY=()=>SV.up.bulbs?.75:1.5;
 //            spr pen gar hat tan fiz nib pop cly mim sta bub hol ech tix
 const LV=[[3,3,3,0,0,0,0,0,0,0,0,0,0,0,0],
           [5,5,4,0,4,3,3,0,0,0,0,0,0,0,0],
@@ -362,9 +410,11 @@ const MB=[659,587,523,587,659,659,659,0,587,587,587,0,659,784,784];
 function musicBox(i=0){if(!S.out||S.state!=='play')return;if(MB[i%MB.length])tone(MB[i%MB.length]*1.5,.3,'triangle',.07,.7);later(330,()=>musicBox(i+1))}
 
 /* ---------- game ---------- */
-const S={state:'title',night:1,time:0,power:100,dl:0,dr:0,ll:0,lr:0,mon:0,cam:3,v:[0,0,0],va:[0,0,0],da:[0,0],out:0,outT:0,outK:0,stat:0,lock:0,lines:[],byOut:0};
+const S={state:'title',night:1,time:0,power:100,dl:0,dr:0,ll:0,lr:0,mon:0,cam:3,v:[0,0,0],va:[0,0,0],da:[0,0],out:0,outT:0,outK:0,stat:0,lock:0,lines:[],byOut:0,hour:50,saves:0,plush:0};
 let best=1;try{best=Math.min(6,Math.max(1,+localStorage.getItem('ggns-night')||1))}catch(e){}
 const usage=()=>1+S.dl+S.dr+S.ll+S.lr+S.mon+S.v[0]+S.v[1]+S.v[2];
+const drain=()=>1+(S.dl+S.dr+S.v[0]+S.v[1]+S.v[2])*(SV.up.doors?.7:1)+(S.ll+S.lr)*(SV.up.bulbs?.5:1)+S.mon*(SV.up.cams?.5:1);
+const calm=()=>['title','note','shop'].includes(S.state);
 const camRoom=()=>CAMS[S.cam];
 const nightName=n=>n===7?'Custom':String(n);
 function camRects(id){if(id==='vents')return VENTS;if(id==='westhall')return[[2,23,6,7]];if(id==='easthall')return[[25,23,5,7]];return[ROOMS[id].r]}
@@ -377,22 +427,34 @@ function spot(c,k){
  return[x+w/2+o[0]*(w<4?.2:w<7?.6:1),y+h/2+o[1]];
 }
 function say(s){const l=$('log');l.textContent=s;l.classList.remove('flash');void l.offsetWidth;l.classList.add('flash')}
-function clock(){const h=Math.min(6,Math.floor(S.time/HOUR));return(h?h:12)+' AM'}
+function clock(){const h=Math.min(6,Math.floor(S.time/S.hour));return(h?h:12)+' AM'}
 
 function startNight(n){
- initAudio();
- Object.assign(S,{state:'intro',night:n,time:0,power:100,dl:0,dr:0,ll:0,lr:0,mon:0,cam:3,v:[0,0,0],va:[0,0,0],da:[0,0],out:0,stat:0,lock:0,byOut:0,lines:(LINES[n]||[]).slice()});
- const lv=n===7?custom:LV[n-1];
+ initAudio();S.state='note';S.night=n;S.time=0;S.out=0;S.hour=SV.inv.clock?40:50;S.power=100+10*SV.up.battery+(SV.inv.drink?20:0);
+ const lv=n===7?custom:LV[n-1],prev=n>1&&n<7?LV[n-2]:null;
+ const fresh=CH.filter((c,i)=>lv[i]&&(n===7||!prev||!prev[i]));
+ const I=SV.inv,gear=[];if(I.drink)gear.push('Energy Drink (+20% power)');if(I.plush)gear.push('Lucky Gator Plush');if(I.clock)gear.push('Fast Clock (40-second hours)');
+ const basics=n===1?'<ul class="basics"><li>Cameras: press <b>Space</b>, then click a room or press <b>1–9</b>.</li><li>Doorways are blind spots. Flash the hall lights (<b>Q/E</b>) and shut the doors (<b>A/D</b>).</li><li>Everything you switch on drains power. Make it to 6 AM.</li></ul>':'';
+ const head=n===6?'No new faces<span>Everyone is faster tonight</span>':n===7?'Tonight\'s lineup':fresh.length?'New tonight':'Same crew tonight';
+ showOv(`<div class="panel note"><p class="kick">${n===7?'Custom night':'Night '+n} · note from the manager</p><h2>${head}</h2>${basics}<div class="who">${fresh.map(c=>`<div class="wc"><canvas width="12" height="12" data-i="${CH.indexOf(c)}"></canvas><div><h3>${c.n}</h3><p>${c.how}</p></div></div>`).join('')}</div>${gear.length?`<p class="small">Your gear tonight: ${gear.join(' · ')}</p>`:''}<div class="row"><button class="big" data-go="clockin">Clock in</button><button data-go="shop">Shop ($${SV.money})</button></div></div>`);
+ updBtns();
+}
+function clockIn(){
+ const n=S.night,lv=n===7?custom:LV[n-1],I=SV.inv;
+ Object.assign(S,{state:'intro',time:0,power:100+10*SV.up.battery+(I.drink?20:0),dl:0,dr:0,ll:0,lr:0,mon:0,cam:3,v:[0,0,0],va:[0,0,0],da:[0,0],out:0,stat:0,lock:0,byOut:0,saves:0,plush:I.plush?1:0,hour:I.clock?40:50,lines:(LINES[n]||[]).slice()});
+ if(I.drink)I.drink--;if(I.plush)I.plush=0;if(I.clock)I.clock--;save();
  CH.forEach((c,i)=>{Object.assign(c,{lv:lv[i],i:0,node:'ve',st:0,lt:0,t:(c.int||5)*(1+rand()),dt:0,m:c.kind==='box'?100:0,run:0,out:0,on:0,room:null,br:0,bp:0});if(c.paths)c.path=c.paths[rand()*2|0]});
- showOv(`<div class="panel"><h2>${n===7?'Custom night':'Night '+n}<span>12:00 AM</span></h2><p>Each hour lasts 50 real seconds. Survive 5 minutes.</p></div>`);
+ showOv(`<div class="panel"><h2>${n===7?'Custom night':'Night '+n}<span>12:00 AM</span></h2><p>Each hour lasts ${S.hour} real seconds. Survive ${S.hour*6/60} minutes.</p></div>`);
  updBtns();
  later(1800,()=>{if(S.state==='intro'){S.state='play';$('ov').hidden=true;humOn()}});
 }
+function sensor(where){if(!SV.up.alarm)return;tone(1500,.07,'square',.06);later(120,()=>tone(1500,.07,'square',.06));say(`Door sensor: movement at the ${where}.`)}
+function repel(c){if(c.kind==='path')retreat(c,0);else if(c.kind==='vent')c.node='ve';else if(c.kind==='run'){c.run=0;c.m=0}else if(c.kind==='box'){c.out=0;c.m=100}else c.on=0}
 function move(c,ni){
  const from=c.path[c.i],to=c.path[ni];c.i=ni;
  if(S.mon&&(camRoom()===from||camRoom()===to))S.stat=1;
  const p=spot(c,CH.indexOf(c));if(c.laugh)laugh(p);else steps(p);
- if(isDoor(to)){c.dt=c.light?9+rand()*3:7-Math.min(4,c.lv/5)+rand()*3;c.br=0;c.lt=0}
+ if(isDoor(to)){sensor(to==='wdoor'?'left door':to==='edoor'?'right door':'left and right doors');c.dt=c.light?9+rand()*3:7-Math.min(4,c.lv/5)+rand()*3;c.br=0;c.lt=0}
 }
 function retreat(c,i){c.i=i;c.st=0;c.lt=0;c.t=(c.int||5)*(1+rand());if(c.paths&&i===0)c.path=c.paths[rand()*2|0];if(S.mon)S.stat=1}
 const AI={
@@ -401,17 +463,17 @@ const AI={
   if(isDoor(loc)){
    const side=loc==='wdoor'?'left':loc==='edoor'?'right':'both';
    if(c.invis){c.br-=dt;if(c.br<=0){c.br=2.2;breath(panOf(loc))}}
-   if(c.light&&(loc==='wdoor'?S.ll:S.lr)){c.lt+=dt;if(c.lt>=1.5){hiss(panOf(loc));retreat(c,0);say('Clyde hisses at the light and scuttles back to the Party Room.');return}}
+   if(c.light&&(loc==='wdoor'?S.ll:S.lr)){c.lt+=dt;if(c.lt>=CLY()){S.saves++;hiss(panOf(loc));retreat(c,0);say('Clyde hisses at the light and scuttles back to the Party Room.');return}}
    c.dt-=dt;if(c.dt>0)return;
    if(c.light){kill(c);return}
    const closed=loc==='bdoor'?(S.dl&&S.dr):loc==='wdoor'?S.dl:S.dr;
-   if(c.steal){if(closed){noise(.2,.2,-.8,1500);say('Something scratches at the left door, then scurries off.')}else{S.power=Math.max(0,S.power-8);noise(.4,.3,-.6,4000);tone(300,.3,'square',.06,-.6,-200);say('Nibbles chewed through a cable! -8% power.')}retreat(c,0);return}
+   if(c.steal){if(closed){S.saves++;noise(.2,.2,-.8,1500);say('Something scratches at the left door, then scurries off.')}else{S.power=Math.max(0,S.power-8);noise(.4,.3,-.6,4000);tone(300,.3,'square',.06,-.6,-200);say('Nibbles chewed through a cable! -8% power.')}retreat(c,0);return}
    if(!closed){kill(c);return}
-   if(loc==='bdoor'){bang(-.8);bang(.8);retreat(c,0);say('Tentacles slap both doors... then slither back to the Dining Hall.');return}
-   bang(panOf(loc));const home=c.freeze||c.invis||c.path[0]==='stage';retreat(c,home?0:1);
+   if(loc==='bdoor'){S.saves++;bang(-.8);bang(.8);retreat(c,0);say('Tentacles slap both doors... then slither back to the Dining Hall.');return}
+   S.saves++;bang(panOf(loc));const home=c.freeze||c.invis||c.path[0]==='stage';retreat(c,home?0:1);
    say(c.path[0]==='stage'&&!c.invis?`Something pounds on the ${side} door... then clanks all the way back to the stage.`:`Something pounds on the ${side} door... then shuffles away.`);
    return}
-  if(c.push){if(watched&&c.i>0){c.st+=dt;if(c.st>=PUSH){c.st=0;c.i--;S.stat=1;tone(220,.4,'sawtooth',.1,0,-120);say(`Gary flinches and backs off into the ${ROOMS[c.path[c.i]].n}.`)}}else c.st=0}
+  if(c.push){if(watched&&c.i>0){c.st+=dt;if(c.st>=PUSH){c.st=0;c.i--;S.saves++;S.stat=1;tone(220,.4,'sawtooth',.1,0,-120);say(`Gary flinches and backs off into the ${ROOMS[c.path[c.i]].n}.`)}}else c.st=0}
   c.t-=dt;if(c.t>0)return;c.t=c.int*(.8+rand()*.4);
   if(S.time<grace)return;
   if((c.freeze||c.push)&&watched)return;
@@ -421,25 +483,25 @@ const AI={
  vent(c,dt,grace){
   const n=c.node;
   if(n[1]==='d'){c.dt-=dt;if(c.dt>0)return;const k='LMR'.indexOf(n[0]);
-   if(S.v[k]){clang((SHAFT[k]+1-OC[0])/OC[0]);c.node=rand()<.25?'vD':'ve';say(`Something claws at the ${VN[k]} vent grate... then scrambles away.`)}else kill(c);return}
+   if(S.v[k]){S.saves++;clang((SHAFT[k]+1-OC[0])/OC[0]);c.node=rand()<.25?'vD':'ve';say(`Something claws at the ${VN[k]} vent grate... then scrambles away.`)}else kill(c);return}
   c.t-=dt;if(c.t>0)return;c.t=c.int*(.8+rand()*.4);
   if(S.time<grace||rand()*20>=c.lv)return;
   let nx;
   if(n==='ve')nx='vt';else if(n==='vt')nx='LMR'[rand()*3|0]+'1';else if(n==='vD')nx='L2';
   else{const s=n[0],adj=s==='M'?(rand()<.5?'L':'R'):'M';nx=n[1]==='1'?(rand()<.7?s+'2':adj+'2'):(rand()<.72?s+'d':adj+'2')}
   c.node=nx;if(S.mon&&camRoom()==='vents')S.stat=.6;rattle(VP[nx]);
-  if(nx[1]==='d')c.dt=6-Math.min(3,c.lv/6)+rand()*2.5;
+  if(nx[1]==='d'){sensor(VN['LMR'.indexOf(nx[0])]+' vent');}if(nx[1]==='d')c.dt=6-Math.min(3,c.lv/6)+rand()*2.5;
  },
  run(c,dt,grace){
   if(c.run){c.rt-=dt;if(c.rt>0){c.fs-=dt;if(c.fs<=0){c.fs=.16;noise(.05,.3,-.7,420)}return}
-   c.run=0;c.m=0;if(S.dl){bang(-.8);S.power=Math.max(0,S.power-4);say('Fizz slams into the left door and stomps back to the Arcade. (-4% power)')}else kill(c);return}
+   c.run=0;c.m=0;if(S.dl){S.saves++;bang(-.8);S.power=Math.max(0,S.power-4);say('Fizz slams into the left door and stomps back to the Arcade. (-4% power)')}else kill(c);return}
   if(S.time<grace)return;
   if(S.mon&&camRoom()==='arcade')c.m=Math.max(0,c.m-20*dt);else c.m+=(.4+c.lv*.25)*dt;
   if(c.m>=100){c.run=1;c.rt=3;c.fs=0;if(S.mon&&camRoom()==='arcade')S.stat=1;say('Something is SPRINTING down the left side!')}
  },
  box(c,dt){
   if(c.out){c.ot-=dt;if(c.ot<=0)kill(c);return}
-  c.m-=dt*(.25+c.lv*.1);
+  c.m-=dt*(.25+c.lv*.1)*(SV.up.crank?.75:1);
   if(c.m<25){c.bp-=dt;if(c.bp<=0){c.bp=2;tone(880,.08,'square',.05,-.3)}}
   if(c.m<=0){c.m=0;c.out=1;c.ot=4;say('The music box ran out. Pop is coming...');[523,659,784,1047].forEach((f,i)=>later(i*150,()=>tone(f,.2,'square',.1)))}
  },
@@ -451,24 +513,24 @@ const AI={
   c.t-=dt;if(c.t>0)return;c.t=c.int*(.8+rand()*.4);if(S.time<grace)return;
   if(rand()*20<c.lv){const rs=['workshop','backstage','stage','arcade','party','westhall','dining','easthall'];c.room=rs[rand()*rs.length|0];c.at=6;c.seen=0;noise(.3,.04,0,6000)}
  },
- hollow(c,dt){if(!c.on)return;if(S.mon){c.on=0;tone(90,.4,'sine',.1);return}c.ht-=dt;if(c.ht<=0)kill(c)},
+ hollow(c,dt){if(!c.on)return;if(S.mon){c.on=0;S.saves++;tone(90,.4,'sine',.1);return}c.ht-=dt;if(c.ht<=0)kill(c)},
  tix(c,dt){
-  if(c.on){c.ht-=dt;if(c.ht<=0){c.on=0;say('Mr. Tix tips his hat and walks out.')}return}
+  if(c.on){c.ht-=dt;if(c.ht<=0){c.on=0;S.saves++;say('Mr. Tix tips his hat and walks out.')}return}
   c.t-=dt;if(c.t>0)return;c.t=c.int*(.8+rand()*.4);
-  if(S.time<HOUR*2||CHI.hollow.on)return;
+  if(S.time<S.hour*2||CHI.hollow.on)return;
   if(rand()*20<c.lv*.5){c.on=1;c.ht=6;tone(55,1.2,'sawtooth',.15);say('Mr. Tix is standing in your office. Don\'t touch ANYTHING until he leaves.')}
  }
 };
 function update(dt){
  if(S.state!=='play')return;
  S.time+=dt;
- if(S.time>=HOUR*6){win();return}
+ if(S.time>=S.hour*6){win();return}
  while(S.lines.length&&S.lines[0][0]<=S.time)say(S.lines.shift()[1]);
  for(let k=0;k<2;k++)S.da[k]+=([S.dl,S.dr][k]-S.da[k])*Math.min(1,dt*14);
  for(let k=0;k<3;k++)S.va[k]+=(S.v[k]-S.va[k])*Math.min(1,dt*14);
  S.stat=Math.max(0,S.stat-dt*1.6);S.lock=Math.max(0,S.lock-dt);
  if(S.out){S.outT+=dt;if(S.outT>S.outK)kill(CHI.hattie,1);return}
- S.power-=dt*.1*usage()*(S.night===6||S.night===7?1.1:1);
+ S.power-=dt*.1*drain()*(S.night===6||S.night===7?1.1:1);
  if(S.power<=0){S.power=0;powerOut();return}
  const grace=S.night<=2?15:6;
  for(const c of CH){if(!c.lv)continue;AI[c.kind](c,dt,grace);if(S.state!=='play')return}
@@ -484,7 +546,7 @@ function act(a){
   if(!S.mon&&S.lock>0){say(`Cameras rebooting... ${Math.ceil(S.lock)}s`);return}
   S.mon^=1;noise(.12,.08,0,3000);
   const h=CHI.hollow;if(!S.mon&&h.lv&&!h.on&&!CHI.tix.on&&rand()*20<h.lv*.6){h.on=1;h.ht=2.6;tone(70,.8,'sine',.14)}}
- else if(a==='wind'){const p=CHI.pop;if(!p.lv||p.out)return;if(!(S.mon&&S.cam===2)){say('Switch to camera 2 to wind the music box.');return}p.m=Math.min(100,p.m+12);tone(1100+rand()*300,.04,'square',.05,-.4)}
+ else if(a==='wind'){const p=CHI.pop;if(!p.lv||p.out)return;if(!(S.mon&&S.cam===2)){say('Switch to camera 2 to wind the music box.');return}p.m=Math.min(100,p.m+(SV.up.crank?24:12));tone(1100+rand()*300,.04,'square',.05,-.4)}
  else if(a[0]==='v'){const k=+a[1];S.v[k]^=1;const p=(SHAFT[k]+1-OC[0])/OC[0];noise(.2,.3,p,900);tone(140,.18,'square',.08,p,-50)}
  updBtns();
 }
@@ -495,22 +557,33 @@ function powerOut(){
 }
 function kill(c,byOut=0){
  if(S.state!=='play')return;
+ if(S.plush&&!byOut){S.plush=0;S.saves++;repel(c);S.stat=1;tone(660,.15,'triangle',.15);later(150,()=>tone(990,.25,'triangle',.15));say(`Squeak! Your Lucky Gator Plush scared off ${c.n}. (plush used up)`);return}
  S.state='scare';S.byOut=byOut;humOff();
  const g=$('sc').getContext('2d');g.clearRect(0,0,12,12);g.drawImage(c.spr,0,0);
  $('scare').classList.add('show');screech();
  later(1500,()=>{$('scare').classList.remove('show');S.state='dead';
-  showOv(`<div class="panel"><h2 class="dead">Game over</h2><p>${c.n} got you at ${clock()} on ${S.night===7?'the Custom Night':'Night '+S.night}.</p><p class="small">${byOut?'The power ran out. Close doors and vents only when something is actually there.':c.tip}</p><div class="row"><button class="big" data-go="retry">Retry</button><button data-go="title">Title</button></div></div>`)});
+  const hrs=Math.floor(S.time/S.hour),hp=hrs*4;SV.money+=hp;save();
+  showOv(`<div class="panel"><h2 class="dead">Game over</h2><p>${c.n} got you at ${clock()} on ${S.night===7?'the Custom Night':'Night '+S.night}.</p><p class="small">${byOut?'The power ran out. Close doors and vents only when something is actually there.':(c.tip||c.how)}</p><p>Hazard pay: $${hp} (${hrs} ${hrs===1?'hour':'hours'} worked). Wallet: $${SV.money}</p><div class="row"><button class="big" data-go="retry">Retry</button><button data-go="shop">Shop</button><button data-go="title">Title</button></div></div>`)});
 }
 function win(){
  S.state='win';humOff();chime();
- if(S.night===7){const sum=custom.reduce((a,b)=>a+b,0);showOv(`<div class="panel"><h2>6:00 AM<span>Custom night cleared</span></h2><p>Difficulty total: ${sum} / ${CH.length*20}</p><div class="row"><button class="big" data-go="custom">Custom night</button><button data-go="title">Title</button></div></div>`);return}
- if(S.night>=best&&S.night<6){best=S.night+1;try{localStorage.setItem('ggns-night',best)}catch(e){}}
- const fin=S.night===6,wk=S.night===5;
- showOv(`<div class="panel"><h2>6:00 AM<span>Night ${S.night} survived</span></h2><p>${fin?'You beat the shift that was never on the schedule. Hattie tips her hat.':wk?'Paycheck: $120.50. Night 6 and the Custom Night are now open...':'The ovens hum back to life. The band shuffles back to the stage.'}</p><div class="row">${fin?'<button class="big" data-go="custom">Custom night</button><button data-go="title">Title</button>':`<button class="big" data-go="next">Start Night ${S.night+1}</button><button data-go="title">Title</button>`}</div></div>`);
+ const n=S.night,base=n===7?20+Math.round(custom.reduce((a,b)=>a+b,0)/3):30+10*n,pw=Math.round(Math.max(0,S.power)/2),sv=S.saves*4,tot=base+pw+sv;
+ SV.money+=tot;save();
+ const slip=`<table class="pay"><tr><td>Shift pay</td><td>$${base}</td></tr><tr><td>Power left (${Math.round(Math.max(0,S.power))}%)</td><td>+$${pw}</td></tr><tr><td>Close calls ×${S.saves}</td><td>+$${sv}</td></tr><tr class="tot"><td>Paid tonight</td><td>$${tot}</td></tr></table><p class="small">Wallet: $${SV.money}</p>`;
+ if(n===7){const sum=custom.reduce((a,b)=>a+b,0);showOv(`<div class="panel"><h2>6:00 AM<span>Custom night cleared</span></h2><p>Difficulty total: ${sum} / ${CH.length*20}</p>${slip}<div class="row"><button class="big" data-go="shop">Shop</button><button data-go="custom">Custom night</button><button data-go="title">Title</button></div></div>`);return}
+ if(n>=best&&n<6){best=n+1;try{localStorage.setItem('ggns-night',best)}catch(e){}}
+ const fin=n===6,wk=n===5;
+ showOv(`<div class="panel"><h2>6:00 AM<span>Night ${n} survived</span></h2><p>${fin?'You beat the shift that was never on the schedule. Hattie tips her hat.':wk?'Night 6 and the Custom Night are now open...':'The ovens hum back to life. The band shuffles back to the stage.'}</p>${slip}<div class="row">${fin?'<button class="big" data-go="shop">Shop</button><button data-go="custom">Custom night</button>':`<button class="big" data-go="next">Night ${n+1}</button><button data-go="shop">Shop</button>`}<button data-go="title">Title</button></div></div>`);
 }
+let shopNext=0;
+function shop(next){if(next!==undefined)shopNext=next;S.state='shop';updBtns();
+ showOv(`<div class="panel wide"><h2>Prize counter<span>You have $${SV.money}</span></h2><div class="shop">${SHOP.map(it=>{const o=own(it),maxed=o>=it.max,price=it.p[Math.min(o,it.p.length-1)];return`<div class="item"><h3>${it.n}</h3><p>${it.d}</p><p class="own">${it.perm?(it.max>1?`Level ${o} of ${it.max}`:o?'Owned':'Not owned'):`Holding ${o} of ${it.max}`}</p><button data-go="buy-${it.id}"${maxed||SV.money<price?' disabled':''}>${maxed?(it.perm?'Owned':'Full'):'Buy · $'+price}</button></div>`}).join('')}</div><div class="row">${shopNext?`<button class="big" data-go="night-${shopNext}">${shopNext===7?'Custom night':'Night '+shopNext}</button>`:''}<button data-go="title">Title</button></div></div>`)}
+function buy(id){const it=SHOP.find(x=>x.id===id);if(!it)return;const o=own(it);if(o>=it.max)return;const price=it.p[Math.min(o,it.p.length-1)];if(SV.money<price)return;
+ SV.money-=price;if(it.perm)SV.up[id]++;else SV.inv[id]++;save();initAudio();tone(988,.08,'square',.08);later(90,()=>tone(1319,.12,'square',.08));const sc=$('ov').scrollTop;shop();$('ov').scrollTop=sc}
+function shopFrom(){const st=S.state,n=S.night;return st==='note'||st==='dead'?n:st==='win'?(n===7?7:n<6?n+1:0):0}
 function showOv(h){const o=$('ov');o.innerHTML=h;o.hidden=false;o.scrollTop=0;o.querySelectorAll('canvas[data-i]').forEach(k=>k.getContext('2d').drawImage(CH[+k.dataset.i].spr,0,0));const b=o.querySelector('button');if(b)b.focus({preventScroll:true})}
 function title(){S.state='title';updBtns();
- showOv(`<div class="panel"><h2>Gator Gary's<span>Night Shift</span></h2><p>Fifteen animatronics. Watch the cameras, light the halls, seal the vents, and make it to 6 AM without running out of power.</p><div class="row"><button class="big" data-go="new">Start Night 1</button>${best>1?`<button class="big" data-go="cont">Continue Night ${best}</button>`:''}${best>=6?'<button data-go="custom">Custom night</button>':''}</div><p class="small">A/D doors · Q/E lights · Z/X/C vents · W wind · Space cameras · 1–9 rooms</p></div>`)}
+ showOv(`<div class="panel"><h2>Gator Gary's<span>Night Shift</span></h2><p>Fifteen animatronics. Watch the cameras, light the halls, seal the vents, and make it to 6 AM without running out of power.</p><div class="row"><button class="big" data-go="new">Start Night 1</button>${best>1?`<button class="big" data-go="cont">Continue Night ${best}</button>`:''}${best>=6?'<button data-go="custom">Custom night</button>':''}<button data-go="shop">Shop ($${SV.money})</button></div><p class="small">A/D doors · Q/E lights · Z/X/C vents · W wind · Space cameras · 1–9 rooms</p></div>`)}
 function customPanel(){S.state='title';updBtns();
  showOv(`<div class="panel" style="max-width:none"><h2>Custom night<span>Set each animatronic from 0 to 20</span></h2><div class="cn">${CH.map((c,i)=>`<label><canvas width="12" height="12" data-i="${i}"></canvas><span>${c.n}</span><input type="range" min="0" max="20" value="${custom[i]}" data-k="${i}" aria-label="${c.n} difficulty"><b id="cv${i}">${custom[i]}</b></label>`).join('')}</div><div class="row"><button data-go="p0">All 0</button><button data-go="p5">All 5</button><button data-go="p10">All 10</button><button data-go="p20">All 20</button></div><div class="row"><button class="big" data-go="cstart">Start custom night</button><button data-go="title">Back</button></div></div>`)}
 function saveCustom(){try{localStorage.setItem('ggns-custom',JSON.stringify(custom))}catch(e){}}
@@ -518,6 +591,8 @@ $('ov').addEventListener('input',e=>{const k=e.target.dataset.k;if(k==null)retur
 $('ov').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const v=g.dataset.go;
  if(v==='new')startNight(1);else if(v==='cont')startNight(best);else if(v==='next')startNight(S.night+1);else if(v==='retry')startNight(S.night);
  else if(v==='custom')customPanel();else if(v==='cstart')startNight(7);
+ else if(v==='clockin')clockIn();else if(v==='shop')shop(shopFrom());
+ else if(v.startsWith('buy-'))buy(v.slice(4));else if(v.startsWith('night-'))startNight(+v.slice(6));
  else if(v[0]==='p'&&/^p\d+$/.test(v)){custom=custom.map(()=>+v.slice(1));saveCustom();customPanel()}
  else title()});
 
@@ -542,19 +617,19 @@ cv.addEventListener('pointerdown',e=>{
 function updBtns(){
  document.querySelectorAll('.ctrl [data-a]').forEach(b=>{const a=b.dataset.a;if(a==='wind')return;const on=!!(a[0]==='v'?S.v[+a[1]]:S[a]);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
  document.querySelectorAll('#cams [data-c]').forEach(b=>b.classList.toggle('on',!!S.mon&&+b.dataset.c===S.cam));
- const wb=document.querySelector('[data-a=wind]'),pop=CHI.pop;wb.hidden=!(S.state!=='title'&&pop.lv);wb.classList.toggle('ready',!!(S.mon&&S.cam===2));
+ const wb=document.querySelector('[data-a=wind]'),pop=CHI.pop;wb.hidden=!(!calm()&&pop.lv);wb.classList.toggle('ready',!!(S.mon&&S.cam===2));
 }
 let hudKey='';
 function hud(){
- const p=Math.ceil(S.power),u=S.state==='title'||S.out?0:usage(),pop=CHI.pop,showPop=S.state!=='title'&&pop.lv>0;
+ const p=Math.ceil(S.power),u=calm()||S.out?0:usage(),pop=CHI.pop,showPop=!calm()&&pop.lv>0;
  const v=S.out?'NO POWER':S.lock>0?`CAMERAS REBOOTING ${Math.ceil(S.lock)}s`:S.mon?`CAM ${S.cam} · ${NAME(camRoom())}`:'Cams off';
- const el=Math.min(S.time,HOUR*6),hs=Math.ceil(HOUR-(el%HOUR))||HOUR,left=Math.ceil(HOUR*6-el),pm=Math.ceil(pop.m||0);
+ const el=Math.min(S.time,S.hour*6),hs=Math.ceil(S.hour-(el%S.hour))||S.hour,left=Math.ceil(S.hour*6-el),pm=Math.ceil(pop.m||0);
  const key=[S.night,clock(),p,u,v,hs,left,showPop,pm,pop.out].join('|');if(key===hudKey)return;hudKey=key;
  $('hn').textContent=nightName(S.night);$('hc').textContent=clock();$('hp').textContent=p+'%';
- $('hb').style.width=p+'%';$('hb').style.background=p>40?'var(--g)':p>15?'var(--y)':'var(--r)';
+ $('hb').style.width=Math.min(100,p)+'%';$('hb').style.background=p>40?'var(--g)':p>15?'var(--y)':'var(--r)';
  const cls=u>=6?'u x':u>=4?'u h':'u';$('hu').innerHTML=[0,1,2,3,4,5,6,7,8].map(i=>`<span class="${i<u?cls:''}"></span>`).join('');
  $('hv').textContent=v;
- $('hs').textContent=Math.floor(S.time/HOUR)>=5?left+'s to 6 AM':hs+'s';$('hh').style.width=(100*(1-(el%HOUR)/HOUR))+'%';$('hl').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+ $('hs').textContent=Math.floor(S.time/S.hour)>=5?left+'s to 6 AM':hs+'s';$('hh').style.width=(100*(1-(el%S.hour)/S.hour))+'%';$('hl').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
  $('hud').classList.toggle('pop',showPop);$('hm').textContent=pop.out?'EMPTY':pm+'%';$('hmb').style.width=pm+'%';$('hmb').style.background=pm>50?'var(--g)':pm>25?'var(--y)':'var(--r)';$('hmw').classList.toggle('low',pm<=25);
  updBtns();
 }
@@ -589,7 +664,7 @@ function guard(now){const x=t(16.5),y=t(27.4)+Math.round(Math.sin(now*2)*.6);
 function label(txt,x,y){cx.font='8px "Press Start 2P"';cx.textAlign='left';cx.textBaseline='top';cx.fillStyle='rgba(10,40,12,.9)';cx.fillRect(x,y,cx.measureText(txt).width+4,11);cx.fillStyle='#7cff6b';cx.fillText(txt,x+2,y+2)}
 function render(now){
  cx.imageSmoothingEnabled=false;cx.drawImage(base,0,0);fixtures();guard(now);
- if(S.state==='title'||S.state==='win'||S.state==='dead'){
+ if(['title','win','dead','note','shop'].includes(S.state)){
   darkness(.82,[[11,1,11,5,.85],[1,1,2,4,.6],[23,3,6,4,.6],[15,11,3,2,.6],[4,9,4,4,.6],[5,1,5,4,.6],[7,18,3,3,.6],[26,17,3,4,.6]],1,.95);
   CH.forEach((c,k)=>{if(c.home&&!c.invis)sprite(c,[c.home[0],c.home[1]+Math.sin(now*3+k)*.06])});return}
  const out=S.out,flick=out?0:(rand()<.02?.7:.98),holes=[];
@@ -608,7 +683,7 @@ function render(now){
   const loc=c.path[c.i];
   if(loc==='bdoor'){if(!out&&S.ll)sprite(c,DOORSPOT.wdoor);if(!out&&S.lr)sprite(c,DOORSPOT.edoor);return}
   const vis=!out&&((loc==='wdoor'&&S.ll)||(loc==='edoor'&&S.lr)||(cam&&loc===cr));
-  if(vis){const p=spot(c,k);sprite(c,p,cam&&loc===cr?jit():0);if(c.light&&c.lt>0)meter(p,c.lt/1.5,'#ffd84a');if(c.push&&c.st>0)meter(p,c.st/PUSH,'#7cff6b')}
+  if(vis){const p=spot(c,k);sprite(c,p,cam&&loc===cr?jit():0);if(c.light&&c.lt>0)meter(p,c.lt/CLY(),'#ffd84a');if(c.push&&c.st>0)meter(p,c.st/PUSH,'#7cff6b')}
  });
  if(out&&S.outT>3&&Math.sin(now*5)>-.6){R2(t(23.6)-5,t(27)-2,3,2,'#fff6a0',cx);R2(t(23.6)+2,t(27)-2,3,2,'#fff6a0',cx)}
  if(cam){

@@ -47,4 +47,24 @@ The office sits at the bottom. Rooms run down both sides to the left and right d
 | Echo | Night 5 | Invisible on cameras and lights. Listen for footsteps and breathing at a door. |
 | Mr. Tix | Night 5 | Walks into the office after 2 AM. Don't press anything until he leaves. |
 
+## Notes, pay and the shop
+
+- **Manager's note:** before each night you get a note explaining how to survive that night's new animatronics (the Custom Night note lists everyone active).
+- **Payslip:** at 6 AM you're paid shift pay (more on later nights), plus $1 for every 2% power left and $4 for every close call (blocked door, sealed vent, Gary pushed back, Clyde scared off, and so on). If you get caught you still get $4 hazard pay per hour worked.
+- **Prize Counter shop:** spend your wallet between nights.
+
+| Item | Price | Effect |
+| --- | --- | --- |
+| Bigger Battery | $60 / $120 / $200 | +10% starting power per level (3 levels) |
+| Oiled Doors | $150 | Doors and vent doors use 30% less power |
+| Low-power Cameras | $120 | Cameras use half the power |
+| Bright Bulbs | $90 | Lights use half the power and scare Clyde twice as fast |
+| Auto-crank | $100 | Music box winds double and runs down 25% slower |
+| Door Sensors | $250 | Beep and warning when something reaches a door or vent |
+| Energy Drink | $40 | +20% power next night (hold 3) |
+| Lucky Gator Plush | $150 | Scares off one attack next night |
+| Fast Clock | $80 | 40-second hours next night (hold 3) |
+
+Money, upgrades and items are saved in your browser.
+
 Five nights of rising difficulty. Beating Night 5 unlocks Night 6 and the **Custom Night**, where you set each animatronic from 0 to 20. Progress is saved in your browser.
