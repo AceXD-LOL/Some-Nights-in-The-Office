@@ -74,9 +74,12 @@ One player is the **night guard**; up to four others each control an animatronic
 1. Click **Versus (online)** on the title screen, enter a name, and **Create room** (or type a friend's code and **Join**).
 2. Everyone picks a side: exactly one **Night guard**, and one animatronic each (Sprocket, Penny, Gary, Hattie, Tangles, Fizz, Clyde, Mimi, Bubbles, Echo or Nibbles).
 3. The host can turn on **AI helpers** (Off / Easy / Medium / Hard) for the animatronics nobody picked, then presses **Start match**.
-4. The guard wins by reaching 6 AM. The animatronics win if any of them gets into the office (or the guard's power runs out).
+4. The guard wins by reaching 6 AM. The animatronics win as a team if any of them gets into the office (or the guard's power runs out).
+5. The results screen names the winner, shows **YOU WIN!** or **You lose.** to each player, and lists every player with their role, WIN/LOSE and a running tally of room wins across rematches.
 
 **Animatronic controls:** W advance · S retreat · Space attack · 1/2/3 pick a vent shaft · A/D go left/right or cross shafts. Every move has a short cooldown, and at a door you must wait 2.5 seconds before you can attack. You can't see whether a door is closed, so attacking is a gamble. If it's shut you're sent back. Each character keeps its rules: Hattie and Gary can't move while watched, Mimi only moves while the guard's cameras are on, Clyde ignores doors but flees from the hall light, and so on. You can see when the guard's camera is on your room and when a hall light is on you.
+
+**Crank generator (guard only):** click the button (or press G) as fast as you can to win back power, +0.25% per click, up to 5 clicks a second. It only works with the cameras down and both doors open, and the animatronic players get a warning while you're cranking.
 
 The guard's browser runs the match and shares it with everyone through Firebase Realtime Database (anonymous sign-in). Shop upgrades are switched off in Versus so it's fair.
 
