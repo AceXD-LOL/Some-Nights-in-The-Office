@@ -29,6 +29,7 @@ body{margin:0;background:radial-gradient(1100px 600px at 50% -10%,#3a1f52 0,tran
 .hud .clock{font-size:20px;color:var(--y);grid-column:1/-1}
 .bar{display:block;height:14px;background:#1a1226;border:2px solid var(--edge)}
 .bar>i{display:block;height:100%;width:100%;background:var(--g)}#hh{background:var(--y)}
+.hud .lvr{display:none}.hud.vs .lvr{display:block}#hlv{color:var(--r);font-size:16px;letter-spacing:.25em}
 .hud .mb{display:none}.hud.pop .mb{display:block}.hud .mb.low{color:var(--r)}
 .pips{display:flex;gap:2px}.pips span{width:10px;height:14px;background:#3b2b52}.pips span.u{background:var(--g)}.pips span.h{background:var(--y)}.pips span.x{background:var(--r)}
 .view{grid-column:1/-1;color:var(--g)}
@@ -144,6 +145,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
         <span>Shift left</span><span id="hl">5:00</span>
         <span>Night</span><span id="hn">1</span>
         <span>Power</span><span><b id="hp">100%</b><i class="bar"><i id="hb"></i></i></span>
+        <span class="lvr">Guard lives</span><span class="lvr" id="hlv"></span>
         <span class="mb">Music box</span><span class="mb" id="hmw"><b id="hm">100%</b><i class="bar"><i id="hmb"></i></i></span>
         <span>Usage</span><span id="hu" class="pips"></span>
         <span id="hv" class="view">Cams off</span>
@@ -186,7 +188,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
       <li>New animatronics wake up each night. Read their cards: each one breaks the rules in its own way.</li>
       <li>Every door, light, vent door and camera adds to <b>usage</b>. Run out of power and nothing closes.</li>
       <li>Before each night the manager leaves a <b>note</b> on how to handle tonight's new animatronics. At 6 AM you get <b>paid</b>: shift pay, a bonus for power left and for every close call. Spend it at the <b>Prize Counter</b> shop on upgrades and one-night items.</li>
-      <li><b>Versus</b> (online): one friend is the guard, the others each control an animatronic. Create a room and share the code. In Versus the guard can click <b>Crank generator</b> (G) to win back power, but only with the cameras down and both doors open.</li>
+      <li><b>Versus</b> (online): one friend is the guard, the others each control an animatronic. Create a room and share the code. In Versus the guard has <b>3 lives</b> and can click <b>Crank generator</b> (G) to win back power, but only with the cameras down and both doors open.</li>
       <li>Beat Night 5 to unlock Night 6 and the <b>Custom Night</b>, where you set all fifteen difficulties.</li>
     </ol>
   </div>
@@ -564,7 +566,7 @@ function update(dt){
  while(S.lines.length&&S.lines[0][0]<=S.time)say(S.lines.shift()[1]);
  for(let k=0;k<2;k++)S.da[k]+=([S.dl,S.dr][k]-S.da[k])*Math.min(1,dt*14);
  for(let k=0;k<3;k++)S.va[k]+=(S.v[k]-S.va[k])*Math.min(1,dt*14);
- S.stat=Math.max(0,S.stat-dt*1.6);S.lock=Math.max(0,S.lock-dt);S.crankT=Math.max(0,(S.crankT||0)-dt);
+ S.stat=Math.max(0,S.stat-dt*1.6);S.lock=Math.max(0,S.lock-dt);S.crankT=Math.max(0,(S.crankT||0)-dt);S.safe=Math.max(0,(S.safe||0)-dt);
  if(S.out){S.outT+=dt;if(S.outT>S.outK)kill(CHI.hattie,1);return}
  S.power-=dt*.1*drain()*(S.night===6||S.night===7?1.1:1);
  if(S.power<=0){S.power=0;powerOut();return}
@@ -600,11 +602,14 @@ function powerOut(){
 }
 function kill(c,byOut=0){
  if(S.state!=='play')return;
+ if(S.vs===1&&S.safe>0){repel(c);return}
  if(S.plush&&!byOut){S.plush=0;S.saves++;repel(c);S.stat=1;tone(660,.15,'triangle',.15);later(150,()=>tone(990,.25,'triangle',.15));say(`Squeak! Your Lucky Gator Plush scared off ${c.n}. (plush used up)`);return}
  S.state='scare';S.byOut=byOut;humOff();
  const g=$('sc').getContext('2d');g.clearRect(0,0,12,12);g.drawImage(c.spr,0,0);
  $('scare').classList.add('show');screech();
- later(1500,()=>{$('scare').classList.remove('show');if(S.vs){vsEnd('anim',c,byOut?'power':'');return}S.state='dead';
+ later(1500,()=>{$('scare').classList.remove('show');if(S.vs){S.catches.push([c.id,(VS.meta.ctrl||{})[c.id]||'']);
+   if(S.lives>1){S.lives--;repel(c);if(byOut){S.out=0;S.power=25;S.outT=0}S.safe=4;S.state='play';humOn();VS.sref.set(vsSnap()).catch(()=>{});say(`${c.n} caught you! ${S.lives} ${S.lives===1?'life':'lives'} left. 4 seconds of safety.`);return}
+   S.lives=0;vsEnd('anim',c,byOut?'power':'');return}S.state='dead';
   const hrs=Math.floor(S.time/S.hour),hp=hrs*4;SV.money+=hp;save();
   showOv(`<div class="panel"><h2 class="dead">Game over</h2><p>${c.n} got you at ${clock()} on ${S.night===7?'the Custom Night':'Night '+S.night}.</p><p class="small">${byOut?'The power ran out. Close doors and vents only when something is actually there.':(c.tip||c.how)}</p><p>Hazard pay: $${hp} (${hrs} ${hrs===1?'hour':'hours'} worked). Wallet: $${SV.money}</p><div class="row"><button class="big" data-go="retry">Retry</button><button data-go="shop">Shop</button><button data-go="title">Back</button></div></div>`)});
 }
@@ -672,12 +677,13 @@ function hud(){
  const p=Math.ceil(S.power),u=calm()||S.out?0:usage(),pop=CHI.pop,showPop=!calm()&&pop.lv>0;
  const v=S.out?'NO POWER':S.lock>0?`CAMERAS REBOOTING ${Math.ceil(S.lock)}s`:S.mon?`CAM ${S.cam} · ${NAME(camRoom())}`:'Cams off';
  const el=Math.min(S.time,S.hour*6),hs=Math.ceil(S.hour-(el%S.hour))||S.hour,left=Math.ceil(S.hour*6-el),pm=Math.ceil(pop.m||0);
- const key=[S.night,clock(),p,u,v,hs,left,showPop,pm,pop.out].join('|');if(key===hudKey)return;hudKey=key;
+ const key=[S.night,clock(),p,u,v,hs,left,showPop,pm,pop.out,S.vs,S.lives,S.state].join('|');if(key===hudKey)return;hudKey=key;
  $('hn').textContent=nightName(S.night);$('hc').textContent=clock();$('hp').textContent=p+'%';
  $('hb').style.width=Math.min(100,p)+'%';$('hb').style.background=p>40?'var(--g)':p>15?'var(--y)':'var(--r)';
  const cls=u>=6?'u x':u>=4?'u h':'u';$('hu').innerHTML=[0,1,2,3,4,5,6,7,8].map(i=>`<span class="${i<u?cls:''}"></span>`).join('');
  $('hv').textContent=v;
  $('hs').textContent=Math.floor(S.time/S.hour)>=5?left+'s to 6 AM':hs+'s';$('hh').style.width=(100*(1-(el%S.hour)/S.hour))+'%';$('hl').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+ $('hud').classList.toggle('vs',!!S.vs&&S.state!=='title');$('hlv').textContent='♥'.repeat(S.lives|0)+'♡'.repeat(Math.max(0,3-(S.lives|0)));
  $('hud').classList.toggle('pop',showPop);$('hm').textContent=pop.out?'EMPTY':pm+'%';$('hmb').style.width=pm+'%';$('hmb').style.background=pm>50?'var(--g)':pm>25?'var(--y)':'var(--r)';$('hmw').classList.toggle('low',pm<=25);
  updBtns();
 }
@@ -833,7 +839,7 @@ function lobby(){
  for(const u in ps)if(u!==FB.uid&&ps[u].role)taken[ps[u].role]=1;
  const list=Object.entries(ps).sort((a,b)=>(a[1].t||0)-(b[1].t||0)).map(([u,p])=>`<li><b>${esc(p.name)}</b>${u===FB.uid?' (you)':''}${u===m.host?' · host':''} — ${esc(roleName(p.role))}${(m.score||{})[u]?` · ${(m.score||{})[u]|0} ${((m.score||{})[u]|0)===1?'win':'wins'}`:''}</li>`).join('');
  const rb=(r,inner)=>`<button data-go="vs-role-${r}" class="${me.role===r?'on':''}"${taken[r]?' disabled':''}>${inner}</button>`;
- showOv(`<div class="panel wide"><p class="kick">Versus room · share this code with your friends</p><h2 class="code">${esc(VS.code)}</h2><ul class="plist">${list}</ul><p class="lbl">Pick your side</p><div class="roles">${rb('guard','<span>Night guard</span>')}${VS_CHARS.map(id=>rb(id,`<canvas width="12" height="12" data-i="${CH.indexOf(CHI[id])}"></canvas><span>${CHI[id].n}</span>`)).join('')}</div><p class="lbl">AI helpers (animatronics nobody picked)</p><div class="row">${VS_AI.map((n,k)=>`<button data-go="vs-ai-${k}" class="${(m.ai|0)===k?'on':''}"${host?'':' disabled'}>${n}</button>`).join('')}</div><p class="small">${host?(why||'Ready to start!'):'Waiting for the host to start the match.'+(why?' '+why:'')}</p><div class="row">${host?`<button class="big" data-go="vs-start"${why?' disabled':''}>Start match</button>`:''}<button data-go="vs-leave">Leave room</button></div></div>`,1)}
+ showOv(`<div class="panel wide"><p class="kick">Versus room · share this code with your friends</p><h2 class="code">${esc(VS.code)}</h2><ul class="plist">${list}</ul><p class="lbl">Pick your side</p><div class="roles">${rb('guard','<span>Night guard</span>')}${VS_CHARS.map(id=>rb(id,`<canvas width="12" height="12" data-i="${CH.indexOf(CHI[id])}"></canvas><span>${CHI[id].n}</span>`)).join('')}</div><p class="small">The guard has 3 lives. The animatronics must catch them three times before 6 AM.</p><p class="lbl">AI helpers (animatronics nobody picked)</p><div class="row">${VS_AI.map((n,k)=>`<button data-go="vs-ai-${k}" class="${(m.ai|0)===k?'on':''}"${host?'':' disabled'}>${n}</button>`).join('')}</div><p class="small">${host?(why||'Ready to start!'):'Waiting for the host to start the match.'+(why?' '+why:'')}</p><div class="row">${host?`<button class="big" data-go="vs-start"${why?' disabled':''}>Start match</button>`:''}<button data-go="vs-leave">Leave room</button></div></div>`,1)}
 function vsRole(r){if(VS.pref&&(r==='guard'||VS_CHARS.includes(r)))VS.pref.child('role').set(r).catch(e=>say(dbErr(e)))}
 function vsAi(k){if(VS.meta.host===FB.uid&&k>=0&&k<4)VS.mref.update({ai:k})}
 function vsStart(){if(VS.meta.host!==FB.uid||lobbyCheck())return;const ctrl={};let guard='';
@@ -847,16 +853,16 @@ function startMatch(){const m=VS.meta,me=VS.players[FB.uid]||{};initAudio();
 function vsGuardStart(m){
  S.vs=1;VS.savedUp=SV.up;SV.up={battery:0,doors:0,cams:0,bulbs:0,crank:0,alarm:0};
  const L=VS_AIL[m.ai|0],lv=L==null?null:LV[L];
- Object.assign(S,{state:'intro',night:8,time:0,power:100,dl:0,dr:0,ll:0,lr:0,mon:0,cam:3,v:[0,0,0],va:[0,0,0],da:[0,0],out:0,stat:0,lock:0,byOut:0,saves:0,plush:0,hour:50,lines:[]});
+ Object.assign(S,{state:'intro',night:8,time:0,power:100,dl:0,dr:0,ll:0,lr:0,mon:0,cam:3,v:[0,0,0],va:[0,0,0],da:[0,0],out:0,stat:0,lock:0,byOut:0,saves:0,plush:0,hour:50,lines:[],lives:3,safe:0,catches:[]});
  CH.forEach((c,i)=>{Object.assign(c,{lv:lv?lv[i]:0,ctrl:(m.ctrl||{})[c.id]||null,i:0,node:'ve',st:0,lt:0,t:(c.int||5)*(1+rand()),dt:0,m:c.kind==='box'?100:0,run:0,out:0,on:0,room:null,br:0,bp:0,cd:0,at:0});if(c.paths)c.path=c.paths[0];if(c.ctrl)c.lv=1});
  const foes=CH.filter(c=>c.ctrl).map(c=>c.n).join(', ');
- showOv(`<div class="panel"><h2>Versus<span>You are the night guard</span></h2><p>Players controlling ${esc(foes)} are coming for you. Survive until 6 AM.</p><p class="small">Low on power? Put the cameras down, open both doors and click Crank generator (G) as fast as you can. The animatronics are told when you're cranking.</p></div>`,1);updBtns();
+ showOv(`<div class="panel"><h2>Versus<span>You are the night guard</span></h2><p>Players controlling ${esc(foes)} are coming for you. Survive until 6 AM. You have <b>3 lives</b>: each catch costs one and gives you 4 seconds of safety.</p><p class="small">Low on power? Put the cameras down, open both doors and click Crank generator (G) as fast as you can. The animatronics are told when you're cranking.</p></div>`,1);updBtns();
  VS.mref.onDisconnect().update({status:'abandoned'});
  VS.cref=VS.rref.child('cmds');VS.cref.on('child_added',s=>{const d=s.val();s.ref.remove();if(d&&S.state==='play'&&VS.meta.ctrl&&VS.meta.ctrl[d.c]===d.uid)vsCmd(d)});
  VS.sref=VS.rref.child('state');clearInterval(VS.snapT);VS.snapT=setInterval(()=>{if(S.vs===1&&(S.state==='play'||S.state==='intro'))VS.sref.set(vsSnap()).catch(()=>{})},200);
  later(2500,()=>{if(S.state==='intro'&&S.vs===1){S.state='play';$('ov').hidden=true;humOn()}});
 }
-function vsSnap(){return{tm:+S.time.toFixed(1),pw:Math.round(S.power),mon:S.mon,cam:S.cam,ll:S.ll,lr:S.lr,out:S.out,h:S.hour,cr:S.crankT>0?1:0,
+function vsSnap(){return{tm:+S.time.toFixed(1),pw:Math.round(S.power),mon:S.mon,cam:S.cam,ll:S.ll,lr:S.lr,out:S.out,h:S.hour,cr:S.crankT>0?1:0,lv:S.lives|0,
  ch:CH.filter(c=>c.lv).map(c=>[c.id,c.i|0,c.node||'ve',c.paths?Math.max(0,c.paths.indexOf(c.path)):0,Math.round(c.m||0),c.run|0,c.on|0,c.room||'',+(c.at||0).toFixed(1),+(c.cd||0).toFixed(1)])}}
 function fizzGo(c){c.run=1;c.rt=3;c.fs=0;if(S.mon&&camRoom()==='arcade')S.stat=1;say('Something is SPRINTING down the left side!')}
 function ventResolve(c){const k='LMR'.indexOf(c.node[0]);
@@ -891,7 +897,7 @@ function ctrlTick(c,dt){
 function vsEnd(w,c,why){clearInterval(VS.snapT);VS.snapT=null;if(VS.cref){VS.cref.off();VS.cref=null}
  if(!VS.mref)return;const m=VS.meta,ctrl=m.ctrl||{},winners=w==='guard'?[m.guard]:w==='anim'?Object.values(ctrl):[];
  const score=Object.assign({},m.score||{});winners.forEach(u=>{if(u)score[u]=(score[u]|0)+1});
- VS.mref.onDisconnect().cancel();VS.mref.update({status:'over',result:{w,by:c?c.id:'',why:why||'',winners},score}).catch(()=>{})}
+ VS.mref.onDisconnect().cancel();VS.mref.update({status:'over',result:{w,by:c?c.id:'',why:why||'',winners,left:S.lives|0,catches:(S.catches||[]).map(([id,u])=>({id,u}))},score}).catch(()=>{})}
 function vsResult(r){
  clearInterval(VS.snapT);VS.snapT=null;if(VS.sref&&S.vs===2){VS.sref.off();VS.sref=null}
  S.state='vsover';humOff();$('side').classList.remove('anim');$('animPanel').hidden=true;updBtns();
@@ -899,13 +905,14 @@ function vsResult(r){
  const host=m.host===FB.uid,by=r.by&&CHI[r.by]?CHI[r.by]:null,killer=r.by?ctrl[r.by]:null;
  const nm=u=>esc((roster[u]&&roster[u].n)||(VS.players[u]||{}).name||'Someone');
  let h,sub;
- if(r.w==='guard'){h=`${nm(m.guard)} wins!`;sub=`${nm(m.guard)} survived as the night guard until 6 AM.`}
- else if(r.w==='anim'){h='The animatronics win!';sub=r.why==='power'?`${nm(m.guard)} ran out of power in the dark.`:killer?`${nm(killer)} (as ${esc(by.n)}) caught ${nm(m.guard)}.`:`An AI ${esc(by?by.n:'animatronic')} caught ${nm(m.guard)}.`}
+ if(r.w==='guard'){h=`${nm(m.guard)} wins!`;sub=`${nm(m.guard)} survived as the night guard until 6 AM with ${r.left|0} of 3 lives left.`}
+ else if(r.w==='anim'){h='The animatronics win!';sub=r.why==='power'?`${nm(m.guard)} ran out of power in the dark.`:killer?`${nm(killer)} (as ${esc(by.n)}) caught ${nm(m.guard)} for the third time.`:`An AI ${esc(by?by.n:'animatronic')} caught ${nm(m.guard)}.`}
  else{h='Match over';sub=r.why==='left'?'The night guard left the match. Nobody wins this round.':'The match ended. Nobody wins this round.'}
  const mine=r.w==='guard'||r.w==='anim'?(winners.includes(FB.uid)?'<p class="youwin">YOU WIN!</p>':roster[FB.uid]?'<p class="youlose">You lose.</p>':''):'';
+ const cc={};(Array.isArray(r.catches)?r.catches:Object.values(r.catches||{})).forEach(x=>{if(x&&x.u)cc[x.u]=(cc[x.u]|0)+1});
  const order=Object.keys(roster).sort((a,b)=>(roster[a].r==='guard'?-1:0)-(roster[b].r==='guard'?-1:0));
  const rows=order.map(u=>{const won=winners.includes(u),done=r.w==='guard'||r.w==='anim';const role=roster[u].r==='guard'?'Night guard':(CHI[roster[u].r]?CHI[roster[u].r].n:'');
-  return`<tr class="${u===FB.uid?'me':''}"><td>${nm(u)}${u===FB.uid?' (you)':''}</td><td>${esc(role)}</td><td class="${done?(won?'w':'l'):''}">${done?(won?'WIN':'LOSE'):'—'}${u===killer&&r.w==='anim'?' · got the guard':''}</td><td class="n">${score[u]|0}</td></tr>`}).join('');
+  return`<tr class="${u===FB.uid?'me':''}"><td>${nm(u)}${u===FB.uid?' (you)':''}</td><td>${esc(role)}</td><td class="${done?(won?'w':'l'):''}">${done?(won?'WIN':'LOSE'):'—'}${cc[u]?` · caught ×${cc[u]}`:''}</td><td class="n">${score[u]|0}</td></tr>`}).join('');
  showOv(`<div class="panel">${by&&r.w==='anim'?`<canvas class="big-spr" width="12" height="12" data-i="${CH.indexOf(by)}"></canvas>`:''}<h2${r.w==='anim'&&m.guard===FB.uid?' class="dead"':''}>${h}<span>${sub}</span></h2>${mine}<table class="res"><thead><tr><th>Player</th><th>Played as</th><th>Result</th><th>Room wins</th></tr></thead><tbody>${rows}</tbody></table><div class="row">${host?'<button class="big" data-go="vs-rematch">Back to lobby</button>':''}<button data-go="vs-leave">Leave room</button></div>${host?'':'<p class="small">Waiting for the host to start a rematch.</p>'}</div>`,1)}
 function vsRematch(){if(VS.meta.host!==FB.uid)return;VS.rref.child('state').remove();VS.rref.child('cmds').remove();VS.mref.update({status:'lobby',result:null,ctrl:null,guard:null})}
 function stopMatch(){clearInterval(VS.snapT);VS.snapT=null;if(VS.cref){VS.cref.off();VS.cref=null}if(VS.sref){VS.sref.off();VS.sref=null}
@@ -917,14 +924,14 @@ function vsLeave(msg=''){stopMatch();
  if(VS.mref&&VS.meta.host===FB.uid&&VS.meta.status!=='playing')VS.mref.remove().catch(()=>{});
  Object.assign(VS,{code:null,rref:null,mref:null,psref:null,pref:null,meta:{},players:{}});vsMenu(msg)}
 /* animatronic player's side */
-function vsAnimStart(role){S.vs=2;S.role=role;S.state='watch';S.night=8;$('ov').hidden=true;
+function vsAnimStart(role){S.vs=2;S.lives=3;VS.prevLives=null;VS.caughtAt=0;S.role=role;S.state='watch';S.night=8;$('ov').hidden=true;
  CH.forEach(c=>{c.lv=0;c.ctrl=null;c.i=0;c.node='ve';c.m=0;c.run=0;c.on=0;c.room=null;c.at=0;c.cd=0;if(c.paths)c.path=c.paths[0]});
  $('side').classList.add('anim');$('animPanel').hidden=false;VS.opKey='';
  const c=CHI[role];$('aName').textContent='You are '+c.n;$('aHow').textContent=VSHOW[role]||c.how;
  const g=$('aSpr').getContext('2d');g.clearRect(0,0,12,12);g.drawImage(c.spr,0,0);
  VS.sref=VS.rref.child('state');VS.sref.on('value',s=>applySnap(s.val()));animUI()}
 function applySnap(d){if(!d||S.vs!==2)return;
- S.time=+d.tm||0;S.power=+d.pw||0;S.mon=d.mon?1:0;S.cam=CAMS[d.cam]?+d.cam:3;S.ll=d.ll?1:0;S.lr=d.lr?1:0;S.out=d.out?1:0;S.hour=+d.h||50;S.crank=d.cr?1:0;
+ S.time=+d.tm||0;S.power=+d.pw||0;S.mon=d.mon?1:0;S.cam=CAMS[d.cam]?+d.cam:3;S.ll=d.ll?1:0;S.lr=d.lr?1:0;S.out=d.out?1:0;S.hour=+d.h||50;S.crank=d.cr?1:0;S.lives=d.lv==null?3:Math.max(0,Math.min(3,d.lv|0));if(VS.prevLives!=null&&S.lives<VS.prevLives)VS.caughtAt=performance.now();VS.prevLives=S.lives;
  CH.forEach(c=>c.lv=0);
  (Array.isArray(d.ch)?d.ch:Object.values(d.ch||{})).forEach(e=>{if(!Array.isArray(e))return;const c=CHI[e[0]];if(!c)return;c.lv=1;
   if(c.paths)c.path=c.paths[e[3]?1:0];c.i=Math.max(0,Math.min(c.path?c.path.length-1:0,e[1]|0));c.node=VP[e[2]]?e[2]:'ve';
@@ -953,7 +960,7 @@ function animOpts(c,w){const R=c.cd<=0,o=[];
 function animUI(){const c=CHI[S.role];if(!c||S.vs!==2||S.state!=='watch')return;
  const w=animWatched(c);
  $('aLoc').textContent='Location: '+animLoc(c);
- $('aWarn').textContent=S.out?'The power is out!':w?'The guard is watching you!':S.crank?'The guard is cranking the generator: cameras down, doors open!':'';
+ $('aWarn').textContent=performance.now()-(VS.caughtAt||0)<3500?`The guard got caught! ${S.lives} ${S.lives===1?'life':'lives'} left.`:S.out?'The power is out!':w?'The guard is watching you!':S.crank?'The guard is cranking the generator: cameras down, doors open!':'';
  let info=c.cd>0?`Moving again in ${c.cd.toFixed(1)}s`:'Ready to move';
  if(c.kind==='run')info=(c.run?'Sprinting!':`Meter ${Math.round(c.m)}%`)+' · '+info;
  const atDoor=c.kind==='vent'?c.node[1]==='d':!!(c.path&&isDoor(c.path[c.i]));

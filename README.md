@@ -74,8 +74,8 @@ One player is the **night guard**; up to four others each control an animatronic
 1. Click **Versus (online)** on the title screen, enter a name, and **Create room** (or type a friend's code and **Join**).
 2. Everyone picks a side: exactly one **Night guard**, and one animatronic each (Sprocket, Penny, Gary, Hattie, Tangles, Fizz, Clyde, Mimi, Bubbles, Echo or Nibbles).
 3. The host can turn on **AI helpers** (Off / Easy / Medium / Hard) for the animatronics nobody picked, then presses **Start match**.
-4. The guard wins by reaching 6 AM. The animatronics win as a team if any of them gets into the office (or the guard's power runs out).
-5. The results screen names the winner, shows **YOU WIN!** or **You lose.** to each player, and lists every player with their role, WIN/LOSE and a running tally of room wins across rematches.
+4. The guard has **3 lives**. Each time an animatronic gets in (or the power runs out), the guard loses a life, that animatronic is sent home, and the guard gets 4 seconds of safety (a power-out also restores 25% power). The guard wins by reaching 6 AM; the animatronics win as a team by catching the guard three times.
+5. The results screen names the winner, shows **YOU WIN!** or **You lose.** to each player, and lists every player with their role, WIN/LOSE, how many catches each animatronic player made, and a running tally of room wins across rematches.
 
 **Animatronic controls:** W advance · S retreat · Space attack · 1/2/3 pick a vent shaft · A/D go left/right or cross shafts. Every move has a short cooldown, and at a door you must wait 2.5 seconds before you can attack. You can't see whether a door is closed, so attacking is a gamble. If it's shut you're sent back. Each character keeps its rules: Hattie and Gary can't move while watched, Mimi only moves while the guard's cameras are on, Clyde ignores doors but flees from the hall light, and so on. You can see when the guard's camera is on your room and when a hall light is on you.
 
