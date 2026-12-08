@@ -97,6 +97,25 @@ kbd{display:block;font:inherit;opacity:.6;margin-top:5px;font-size:9px}
 .item .own{color:var(--mut);font-size:16px;margin-top:auto}
 .pay{margin:10px auto;border-collapse:collapse;font-size:20px;min-width:260px}.pay td{padding:2px 8px;text-align:left}.pay td+td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.pay .tot td{border-top:2px solid var(--y);color:var(--y)}
 button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.side.anim .ctrl,.side.anim .cams,.side.anim .lbl{display:none}
+.apanel{display:flex;flex-direction:column;gap:8px;background:#0a0710;border:2px solid #3b2b52;border-radius:6px;padding:12px}
+.apanel[hidden]{display:none}.apanel p{margin:0}
+.ahead{display:flex;gap:10px;align-items:center}.ahead canvas{width:48px;height:48px;image-rendering:pixelated;flex:none}
+.ahead h3{font:11px/1.4 "Press Start 2P",monospace;margin:0;color:var(--y)}
+.warn{color:var(--r);min-height:1.3em}.acd{color:var(--g)}
+.abtns{display:grid;gap:8px}.abtns .atk{background:var(--r);color:#fff}
+.form{display:grid;gap:12px;max-width:420px;margin:12px auto;text-align:left}
+.form label{display:grid;gap:4px;font-size:18px}
+.form input{font:22px "VT323",monospace;padding:6px 10px;background:#0a0710;color:var(--ink);border:3px solid var(--edge);border-radius:6px;min-height:44px;width:100%}
+.form input:focus-visible{outline:3px solid var(--y)}
+.joinrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#vsCode{text-transform:uppercase;letter-spacing:.2em}
+.panel h2.code{font-size:clamp(28px,6vw,52px);letter-spacing:.15em;color:var(--g)}
+.plist{list-style:none;padding:0;margin:8px auto;max-width:520px;text-align:left}.plist li{padding:4px 0;border-bottom:1px solid #3b2b52}
+.roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
+.roles button{display:flex;align-items:center;gap:8px;text-align:left}.roles canvas{width:28px;height:28px;image-rendering:pixelated;flex:none}
+.roles button.on,.row button.on{background:var(--g);color:#08200b}
+.big-spr{width:96px;height:96px;image-rendering:pixelated}
 @media(max-width:900px){.deck{grid-template-columns:1fr}.info{grid-template-columns:1fr}.screen{max-width:100%}}
 @media(max-width:600px){kbd{display:none}}
 @media(prefers-reduced-motion:reduce){#scare,#sc,.log.flash{animation:none}}
@@ -115,7 +134,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
       <div id="ov"></div>
       <div id="scare"><canvas id="sc" width="12" height="12"></canvas></div>
     </div>
-    <div class="side">
+    <div class="side" id="side">
       <div class="hud" id="hud">
         <span id="hc" class="clock">12 AM</span>
         <span>Next hour</span><span><b id="hs">50s</b><i class="bar"><i id="hh"></i></i></span>
@@ -125,6 +144,12 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
         <span class="mb">Music box</span><span class="mb" id="hmw"><b id="hm">100%</b><i class="bar"><i id="hmb"></i></i></span>
         <span>Usage</span><span id="hu" class="pips"></span>
         <span id="hv" class="view">Cams off</span>
+      </div>
+      <div id="animPanel" class="apanel" hidden>
+        <div class="ahead"><canvas id="aSpr" width="12" height="12"></canvas><div><h3 id="aName">You are</h3><p id="aLoc"></p></div></div>
+        <p id="aWarn" class="warn"></p><p id="aCd" class="acd"></p>
+        <div id="aBtns" class="abtns"></div>
+        <p class="small" id="aHow"></p>
       </div>
       <div class="ctrl">
         <button data-a="dl">Left door<kbd>A</kbd></button>
@@ -157,6 +182,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
       <li>New animatronics wake up each night. Read their cards: each one breaks the rules in its own way.</li>
       <li>Every door, light, vent door and camera adds to <b>usage</b>. Run out of power and nothing closes.</li>
       <li>Before each night the manager leaves a <b>note</b> on how to handle tonight's new animatronics. At 6 AM you get <b>paid</b>: shift pay, a bonus for power left and for every close call. Spend it at the <b>Prize Counter</b> shop on upgrades and one-night items.</li>
+      <li><b>Versus</b> (online): one friend is the guard, the others each control an animatronic. Create a room and share the code.</li>
       <li>Beat Night 5 to unlock Night 6 and the <b>Custom Night</b>, where you set all fifteen difficulties.</li>
     </ol>
   </div>
@@ -419,7 +445,7 @@ const usage=()=>1+S.dl+S.dr+S.ll+S.lr+S.mon+S.v[0]+S.v[1]+S.v[2];
 const drain=()=>1+(S.dl+S.dr+S.v[0]+S.v[1]+S.v[2])*(SV.up.doors?.7:1)+(S.ll+S.lr)*(SV.up.bulbs?.5:1)+S.mon*(SV.up.cams?.5:1);
 const calm=()=>['title','note','shop'].includes(S.state);
 const camRoom=()=>CAMS[S.cam];
-const nightName=n=>n===7?'Custom':String(n);
+const nightName=n=>n===7?'Custom':n===8?'Versus':String(n);
 function camRects(id){if(id==='vents')return VENTS;if(id==='westhall')return[[2,23,6,7]];if(id==='easthall')return[[25,23,5,7]];return[ROOMS[id].r]}
 function spot(c,k){
  if(c.kind==='vent')return VP[c.node];
@@ -446,7 +472,7 @@ function clockIn(){
  const n=S.night,lv=n===7?custom:LV[n-1],I=SV.inv;
  Object.assign(S,{state:'intro',time:0,power:100+10*SV.up.battery+(I.drink?20:0),dl:0,dr:0,ll:0,lr:0,mon:0,cam:3,v:[0,0,0],va:[0,0,0],da:[0,0],out:0,stat:0,lock:0,byOut:0,saves:0,plush:I.plush?1:0,hour:I.clock?40:50,lines:(LINES[n]||[]).slice()});
  if(I.drink)I.drink--;if(I.plush)I.plush=0;if(I.clock)I.clock--;save();
- CH.forEach((c,i)=>{Object.assign(c,{lv:lv[i],i:0,node:'ve',st:0,lt:0,t:(c.int||5)*(1+rand()),dt:0,m:c.kind==='box'?100:0,run:0,out:0,on:0,room:null,br:0,bp:0});if(c.paths)c.path=c.paths[rand()*2|0]});
+ CH.forEach((c,i)=>{Object.assign(c,{lv:lv[i],i:0,node:'ve',st:0,lt:0,t:(c.int||5)*(1+rand()),dt:0,m:c.kind==='box'?100:0,run:0,out:0,on:0,room:null,br:0,bp:0,ctrl:null,cd:0,at:0});if(c.paths)c.path=c.paths[rand()*2|0]});
  showOv(`<div class="panel"><h2>${n===7?'Custom night':'Night '+n}<span>12:00 AM</span></h2><p>Each hour lasts ${S.hour} real seconds. Survive ${S.hour*6/60} minutes.</p></div>`);
  updBtns();
  later(1800,()=>{if(S.state==='intro'){S.state='play';$('ov').hidden=true;humOn()}});
@@ -459,15 +485,9 @@ function move(c,ni){
  const p=spot(c,CH.indexOf(c));if(c.laugh)laugh(p);else steps(p);
  if(isDoor(to)){sensor(to==='wdoor'?'left door':to==='edoor'?'right door':'left and right doors');c.dt=c.light?9+rand()*3:7-Math.min(4,c.lv/5)+rand()*3;c.br=0;c.lt=0}
 }
-function retreat(c,i){c.i=i;c.st=0;c.lt=0;c.t=(c.int||5)*(1+rand());if(c.paths&&i===0)c.path=c.paths[rand()*2|0];if(S.mon)S.stat=1}
-const AI={
- path(c,dt,grace){
-  const loc=c.path[c.i],watched=S.mon&&camRoom()===loc;
-  if(isDoor(loc)){
-   const side=loc==='wdoor'?'left':loc==='edoor'?'right':'both';
-   if(c.invis){c.br-=dt;if(c.br<=0){c.br=2.2;breath(panOf(loc))}}
-   if(c.light&&(loc==='wdoor'?S.ll:S.lr)){c.lt+=dt;if(c.lt>=CLY()){S.saves++;hiss(panOf(loc));retreat(c,0);say('Clyde hisses at the light and scuttles back to the Party Room.');return}}
-   c.dt-=dt;if(c.dt>0)return;
+function retreat(c,i){c.i=i;c.st=0;c.lt=0;c.at=0;c.t=(c.int||5)*(1+rand());if(c.paths&&i===0)c.path=c.paths[rand()*2|0];if(S.mon)S.stat=1}
+function doorResolve(c,loc){
+ const side=loc==='wdoor'?'left':loc==='edoor'?'right':'both';
    if(c.light){kill(c);return}
    const closed=loc==='bdoor'?(S.dl&&S.dr):loc==='wdoor'?S.dl:S.dr;
    if(c.steal){if(closed){S.saves++;noise(.2,.2,-.8,1500);say('Something scratches at the left door, then scurries off.')}else{S.power=Math.max(0,S.power-8);noise(.4,.3,-.6,4000);tone(300,.3,'square',.06,-.6,-200);say('Nibbles chewed through a cable! -8% power.')}retreat(c,0);return}
@@ -475,6 +495,15 @@ const AI={
    if(loc==='bdoor'){S.saves++;bang(-.8);bang(.8);retreat(c,0);say('Tentacles slap both doors... then slither back to the Dining Hall.');return}
    S.saves++;bang(panOf(loc));const home=c.freeze||c.invis||c.path[0]==='stage';retreat(c,home?0:1);
    say(c.path[0]==='stage'&&!c.invis?`Something pounds on the ${side} door... then clanks all the way back to the stage.`:`Something pounds on the ${side} door... then shuffles away.`);
+}
+const AI={
+ path(c,dt,grace){
+  const loc=c.path[c.i],watched=S.mon&&camRoom()===loc;
+  if(isDoor(loc)){
+   const side=loc==='wdoor'?'left':loc==='edoor'?'right':'both';
+   if(c.invis){c.br-=dt;if(c.br<=0){c.br=2.2;breath(panOf(loc))}}
+   if(c.light&&(loc==='wdoor'?S.ll:S.lr)){c.lt+=dt;if(c.lt>=CLY()){S.saves++;hiss(panOf(loc));retreat(c,0);say('Clyde hisses at the light and scuttles back to the Party Room.');return}}
+   c.dt-=dt;if(c.dt>0)return;doorResolve(c,loc);
    return}
   if(c.push){if(watched&&c.i>0){c.st+=dt;if(c.st>=PUSH){c.st=0;c.i--;S.saves++;S.stat=1;tone(220,.4,'sawtooth',.1,0,-120);say(`Gary flinches and backs off into the ${ROOMS[c.path[c.i]].n}.`)}}else c.st=0}
   c.t-=dt;if(c.t>0)return;c.t=c.int*(.8+rand()*.4);
@@ -500,7 +529,7 @@ const AI={
    c.run=0;c.m=0;if(S.dl){S.saves++;bang(-.8);S.power=Math.max(0,S.power-4);say('Fizz slams into the left door and stomps back to the Arcade. (-4% power)')}else kill(c);return}
   if(S.time<grace)return;
   if(S.mon&&camRoom()==='arcade')c.m=Math.max(0,c.m-20*dt);else c.m+=(.4+c.lv*.25)*dt;
-  if(c.m>=100){c.run=1;c.rt=3;c.fs=0;if(S.mon&&camRoom()==='arcade')S.stat=1;say('Something is SPRINTING down the left side!')}
+  c.m=Math.min(100,c.m);if(c.m>=100&&!c.ctrl)fizzGo(c);
  },
  box(c,dt){
   if(c.out){c.ot-=dt;if(c.ot<=0)kill(c);return}
@@ -536,7 +565,7 @@ function update(dt){
  S.power-=dt*.1*drain()*(S.night===6||S.night===7?1.1:1);
  if(S.power<=0){S.power=0;powerOut();return}
  const grace=S.night<=2?15:6;
- for(const c of CH){if(!c.lv)continue;AI[c.kind](c,dt,grace);if(S.state!=='play')return}
+ for(const c of CH){if(c.ctrl){ctrlTick(c,dt);if(S.state!=='play')return;continue}if(!c.lv)continue;AI[c.kind](c,dt,grace);if(S.state!=='play')return}
 }
 function tixCheck(){const x=CHI.tix;if(x.lv&&x.on){kill(x);return true}return false}
 function act(a){
@@ -564,12 +593,13 @@ function kill(c,byOut=0){
  S.state='scare';S.byOut=byOut;humOff();
  const g=$('sc').getContext('2d');g.clearRect(0,0,12,12);g.drawImage(c.spr,0,0);
  $('scare').classList.add('show');screech();
- later(1500,()=>{$('scare').classList.remove('show');S.state='dead';
+ later(1500,()=>{$('scare').classList.remove('show');if(S.vs){vsEnd('anim',c,byOut?'power':'');return}S.state='dead';
   const hrs=Math.floor(S.time/S.hour),hp=hrs*4;SV.money+=hp;save();
   showOv(`<div class="panel"><h2 class="dead">Game over</h2><p>${c.n} got you at ${clock()} on ${S.night===7?'the Custom Night':'Night '+S.night}.</p><p class="small">${byOut?'The power ran out. Close doors and vents only when something is actually there.':(c.tip||c.how)}</p><p>Hazard pay: $${hp} (${hrs} ${hrs===1?'hour':'hours'} worked). Wallet: $${SV.money}</p><div class="row"><button class="big" data-go="retry">Retry</button><button data-go="shop">Shop</button><button data-go="title">Back</button></div></div>`)});
 }
 function win(){
  S.state='win';humOff();chime();
+ if(S.vs){vsEnd('guard');return}
  const n=S.night,base=n===7?20+Math.round(custom.reduce((a,b)=>a+b,0)/3):30+10*n,pw=Math.round(Math.max(0,S.power)/2),sv=S.saves*4,tot=base+pw+sv;
  SV.money+=tot;save();
  const slip=`<table class="pay"><tr><td>Shift pay</td><td>$${base}</td></tr><tr><td>Power left (${Math.round(Math.max(0,S.power))}%)</td><td>+$${pw}</td></tr><tr><td>Close calls ×${S.saves}</td><td>+$${sv}</td></tr><tr class="tot"><td>Paid tonight</td><td>$${tot}</td></tr></table><p class="small">Wallet: $${SV.money}</p>`;
@@ -584,9 +614,9 @@ function shop(next){if(next!==undefined)shopNext=next;S.state='shop';updBtns();
 function buy(id){const it=SHOP.find(x=>x.id===id);if(!it)return;const o=own(it);if(o>=it.max)return;const price=it.p[Math.min(o,it.p.length-1)];if(SV.money<price)return;
  SV.money-=price;if(it.perm)SV.up[id]++;else SV.inv[id]++;save();initAudio();tone(988,.08,'square',.08);later(90,()=>tone(1319,.12,'square',.08));const sc=$('ov').scrollTop;shop();$('ov').scrollTop=sc}
 function shopFrom(){const st=S.state,n=S.night;return st==='note'||st==='dead'?n:st==='win'?(n===7?7:n<6?n+1:0):0}
-function showOv(h){const o=$('ov');o.innerHTML=h;o.hidden=false;o.scrollTop=0;o.querySelectorAll('canvas[data-i]').forEach(k=>k.getContext('2d').drawImage(CH[+k.dataset.i].spr,0,0));o.querySelectorAll('canvas[data-s]').forEach(k=>{const it=SHOP.find(x=>x.id===k.dataset.s);if(it)k.getContext('2d').drawImage(it.spr,0,0)});const b=o.querySelector('button');if(b)b.focus({preventScroll:true})}
+function showOv(h,nf){const o=$('ov');o.innerHTML=h;o.hidden=false;if(!nf)o.scrollTop=0;o.querySelectorAll('canvas[data-i]').forEach(k=>k.getContext('2d').drawImage(CH[+k.dataset.i].spr,0,0));o.querySelectorAll('canvas[data-s]').forEach(k=>{const it=SHOP.find(x=>x.id===k.dataset.s);if(it)k.getContext('2d').drawImage(it.spr,0,0)});const b=o.querySelector('button');if(b&&!nf)b.focus({preventScroll:true})}
 function title(){S.state='title';updBtns();
- showOv(`<div class="panel"><h2>Gator Gary's<span>Night Shift</span></h2><p>Fifteen animatronics. Watch the cameras, light the halls, seal the vents, and make it to 6 AM without running out of power.</p><div class="row"><button class="big" data-go="new">Start Night 1</button>${best>1?`<button class="big" data-go="cont">Continue Night ${best}</button>`:''}${best>=6?'<button data-go="custom">Custom night</button>':''}<button data-go="shop">Shop ($${SV.money})</button></div><p class="small">A/D doors · Q/E lights · Z/X/C vents · W wind · Space cameras · 1–9 rooms</p></div>`)}
+ showOv(`<div class="panel"><h2>Gator Gary's<span>Night Shift</span></h2><p>Fifteen animatronics. Watch the cameras, light the halls, seal the vents, and make it to 6 AM without running out of power.</p><div class="row"><button class="big" data-go="new">Start Night 1</button>${best>1?`<button class="big" data-go="cont">Continue Night ${best}</button>`:''}${best>=6?'<button data-go="custom">Custom night</button>':''}<button data-go="shop">Shop ($${SV.money})</button><button data-go="vs">Versus (online)</button></div><p class="small">A/D doors · Q/E lights · Z/X/C vents · W wind · Space cameras · 1–9 rooms</p></div>`)}
 function customPanel(){S.state='title';updBtns();
  showOv(`<div class="panel" style="max-width:none"><h2>Custom night<span>Set each animatronic from 0 to 20</span></h2><div class="cn">${CH.map((c,i)=>`<label><canvas width="12" height="12" data-i="${i}"></canvas><span>${c.n}</span><input type="range" min="0" max="20" value="${custom[i]}" data-k="${i}" aria-label="${c.n} difficulty"><b id="cv${i}">${custom[i]}</b></label>`).join('')}</div><div class="row"><button data-go="p0">All 0</button><button data-go="p5">All 5</button><button data-go="p10">All 10</button><button data-go="p20">All 20</button></div><div class="row"><button class="big" data-go="cstart">Start custom night</button><button data-go="title">Back</button></div></div>`)}
 function saveCustom(){try{localStorage.setItem('ggns-custom',JSON.stringify(custom))}catch(e){}}
@@ -595,6 +625,8 @@ $('ov').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g
  if(v==='new')startNight(1);else if(v==='cont')startNight(best);else if(v==='next')startNight(S.night+1);else if(v==='retry')startNight(S.night);
  else if(v==='custom')customPanel();else if(v==='cstart')startNight(7);
  else if(v==='clockin')clockIn();else if(v==='shop')shop(shopFrom());
+ else if(v==='vs')vsMenu();else if(v==='vs-create')vsCreate();else if(v==='vs-join')vsJoin();else if(v==='vs-leave')vsLeave();else if(v==='vs-start')vsStart();else if(v==='vs-rematch')vsRematch();
+ else if(v.startsWith('vs-role-'))vsRole(v.slice(8));else if(v.startsWith('vs-ai-'))vsAi(+v.slice(6));
  else if(v.startsWith('buy-'))buy(v.slice(4));else if(v.startsWith('night-'))startNight(+v.slice(6));
  else if(v[0]==='p'&&/^p\d+$/.test(v)){custom=custom.map(()=>+v.slice(1));saveCustom();customPanel()}
  else title()});
@@ -604,7 +636,9 @@ $('cams').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-c="${n}" aria-label
 $('cams').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)setCam(+b.dataset.c)});
 document.querySelectorAll('.ctrl').forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a)}));
 addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&e.target&&e.target.id==='vsCode'){vsJoin();return}
  if(!$('ov').hidden&&e.target.closest&&e.target.closest('#ov'))return;
+ if(S.vs===2&&S.state==='watch'){const K={w:'W',arrowup:'W',s:'S',arrowdown:'S',' ':'Space',a:'A',arrowleft:'A',d:'D',arrowright:'D','1':'1','2':'2','3':'3'}[e.key.toLowerCase()];if(K){e.preventDefault();animSend((VS.ops||[]).find(o=>o.key===K&&o.en))}return}
  const k=e.key.toLowerCase(),m={a:'dl',d:'dr',q:'ll',e:'lr',' ':'mon',s:'mon',z:'v0',x:'v1',c:'v2',w:'wind'};
  if(m[k]&&S.state==='play'){e.preventDefault();act(m[k])}
  else if(/^[1-9]$/.test(k)&&S.state==='play')setCam(+k);
@@ -666,8 +700,9 @@ function guard(now){const x=t(16.5),y=t(27.4)+Math.round(Math.sin(now*2)*.6);
  if(S.mon&&!S.out){R2(t(14.5)+2,t(24.9)+2,12,8,'#7cff6b',cx);R2(t(16.8)+2,t(24.9)+2,12,8,'#3fa83a',cx)}}
 function label(txt,x,y){cx.font='8px "Press Start 2P"';cx.textAlign='left';cx.textBaseline='top';cx.fillStyle='rgba(10,40,12,.9)';cx.fillRect(x,y,cx.measureText(txt).width+4,11);cx.fillStyle='#7cff6b';cx.fillText(txt,x+2,y+2)}
 function render(now){
+ if(S.vs===2&&S.state==='watch')return renderAnim(now);
  cx.imageSmoothingEnabled=false;cx.drawImage(base,0,0);fixtures();guard(now);
- if(['title','win','dead','note','shop'].includes(S.state)){
+ if(['title','win','dead','note','shop','vsover'].includes(S.state)){
   darkness(.82,[[11,1,11,5,.85],[1,1,2,4,.6],[23,3,6,4,.6],[15,11,3,2,.6],[4,9,4,4,.6],[5,1,5,4,.6],[7,18,3,3,.6],[26,17,3,4,.6]],1,.95);
   CH.forEach((c,k)=>{if(c.home&&!c.invis)sprite(c,[c.home[0],c.home[1]+Math.sin(now*3+k)*.06])});return}
  const out=S.out,flick=out?0:(rand()<.02?.7:.98),holes=[];
@@ -712,6 +747,217 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(!document.
 const firstNight=i=>{for(let n=0;n<LV.length;n++)if(LV[n][i])return n+1;return 7};
 $('cast').innerHTML=CH.map((c,i)=>`<div class="card"><canvas width="12" height="12" data-i="${i}"></canvas><div><h3>${c.n}</h3><p class="from">From night ${firstNight(i)}</p><p>${c.d}</p></div></div>`).join('');
 document.querySelectorAll('#cast canvas').forEach(k=>k.getContext('2d').drawImage(CH[+k.dataset.i].spr,0,0));
+
+/* ---------- versus (online, Firebase Realtime Database) ---------- */
+const FBCFG={apiKey:"AIzaSyCrXONCpKcWkibmbTmd7SnoqBvoipQRpJs",authDomain:"gatorgarynight.firebaseapp.com",databaseURL:"https://gatorgarynight-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"gatorgarynight",storageBucket:"gatorgarynight.firebasestorage.app",messagingSenderId:"1020986055017",appId:"1:1020986055017:web:c172acab0b5150957fc5f8"};
+const VS_CHARS=['sprocket','penny','gary','hattie','tangles','fizz','clyde','mimi','bubbles','echo','nibbles'];
+const VS_AI=['Off','Easy','Medium','Hard'],VS_AIL=[null,0,2,4],COOL={hattie:5,echo:3,nibbles:3};
+const VSHOW={sprocket:'Advance down the left side to the left door. Wait there, then attack when you think the door is open. If it is shut, you go back to the stage.',
+ penny:'Head through the Dining Hall to the right door, then attack when you think it is open.',
+ gary:'You cannot move while the guard watches your room, and 3 seconds of staring pushes you back. Move when they look away.',
+ hattie:'You can only move while the guard is not watching your room. Slow, but you go straight for the right door.',
+ tangles:'Crawl the vents, pick a shaft and cross over to fool the guard. Attack from the grate if its vent door is open.',
+ fizz:'Your meter fills while the guard is not watching the Arcade. At 100% you can sprint to the left door.',
+ clyde:'Doors do not stop you, but 1.5 seconds of hall light sends you home. Attack while the light is off.',
+ mimi:'You can only move while the guard has the cameras on.',
+ bubbles:'You reach both doors at once. The guard has to close both to stop you.',
+ echo:'Cameras and lights cannot see you. Pick a side and sneak to that door. The guard can only hear you breathing.',
+ nibbles:'You cannot catch the guard, but at the left door you can chew cables for -8% power if the door is open. Drain them for your team.'};
+const VS={code:null,meta:{},players:{},ops:[],opKey:''},FB={};
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('script'));document.head.appendChild(s)})}
+function fbInit(){
+ if(FB.ready)return FB.ready;
+ const b='https://cdn.jsdelivr.net/npm/firebase@10.14.1/';
+ FB.ready=(window.firebase?Promise.resolve():loadScript(b+'firebase-app-compat.js').then(()=>Promise.all([loadScript(b+'firebase-auth-compat.js'),loadScript(b+'firebase-database-compat.js')])))
+  .then(()=>{if(!firebase.apps||!firebase.apps.length)firebase.initializeApp(FBCFG);FB.db=firebase.database();return firebase.auth().signInAnonymously()})
+  .then(cr=>{FB.uid=cr.user.uid;return new Promise((res,rej)=>{const r=FB.db.ref('.info/connected');const to=setTimeout(()=>{r.off();rej(new Error('offline'))},9000);r.on('value',s=>{if(s.val()){clearTimeout(to);r.off();res()}})})})
+  .catch(e=>{FB.ready=null;throw e});
+ return FB.ready}
+const TS=()=>firebase.database.ServerValue.TIMESTAMP;
+function myName(){try{return localStorage.getItem('ggns-name')||''}catch(e){return''}}
+function readName(){const el=$('vsName');const n=((el&&el.value)||'').trim().slice(0,12)||('Player'+(Math.random()*90+10|0));try{localStorage.setItem('ggns-name',n)}catch(e){}return n}
+function vsMsg(m){const el=$('vsMsg');if(el)el.textContent=m}
+const connErr=e=>e&&e.message==='offline'?'Could not reach the game server. If you are playing inside claude.ai, open the GitHub Pages version of the game instead.':e&&e.message==='script'?'Could not load the multiplayer library. Check your internet connection.':'Could not connect ('+((e&&(e.code||e.message))||'unknown error')+').';
+const dbErr=e=>/permission/i.test((e&&(e.code||e.message))||'')?'The database refused the request. Check the Realtime Database rules (see README).':'Something went wrong: '+((e&&e.message)||e);
+function vsMenu(msg=''){if(VS.code)return lobby();S.state='title';updBtns();
+ showOv(`<div class="panel"><h2>Versus<span>1 guard vs up to 4 animatronics</span></h2><p>Play online with friends. One player is the night guard; everyone else controls an animatronic and tries to get into the office.</p><div class="form"><label>Your name<input id="vsName" maxlength="12" autocomplete="off" value="${esc(myName())}"></label><button class="big" data-go="vs-create">Create room</button><div class="joinrow"><input id="vsCode" maxlength="5" placeholder="ROOM CODE" autocomplete="off" aria-label="Room code"><button data-go="vs-join">Join</button></div></div><p class="small" id="vsMsg">${esc(msg)}</p><div class="row"><button data-go="title">Back</button></div></div>`,1)}
+const genCode=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
+async function vsCreate(){const name=readName();vsMsg('Connecting...');
+ try{await fbInit()}catch(e){return vsMsg(connErr(e))}
+ try{for(let k=0;k<6;k++){const code=genCode(),r=FB.db.ref('rooms/'+code+'/meta');if((await r.once('value')).exists())continue;
+   await r.set({host:FB.uid,status:'lobby',ai:0,created:TS()});return vsEnter(code,name)}
+  vsMsg('Could not create a room. Try again.')}catch(e){vsMsg(dbErr(e))}}
+async function vsJoin(){const name=readName(),code=((($('vsCode')||{}).value)||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+ if(code.length!==5)return vsMsg('Enter the 5-character room code.');vsMsg('Connecting...');
+ try{await fbInit()}catch(e){return vsMsg(connErr(e))}
+ try{const m=(await FB.db.ref('rooms/'+code+'/meta').once('value')).val();
+  if(!m)return vsMsg('No room with that code.');if(m.status!=='lobby')return vsMsg('That match has already started.');
+  const ps=(await FB.db.ref('rooms/'+code+'/players').once('value')).val()||{};
+  if(Object.keys(ps).length>=5&&!ps[FB.uid])return vsMsg('That room is full (5 players).');
+  await vsEnter(code,name)}catch(e){vsMsg(dbErr(e))}}
+async function vsEnter(code,name){
+ VS.code=code;VS.rref=FB.db.ref('rooms/'+code);VS.meta={};VS.players={};
+ VS.pref=VS.rref.child('players/'+FB.uid);await VS.pref.set({name,role:'',t:TS()});VS.pref.onDisconnect().remove();
+ VS.mref=VS.rref.child('meta');VS.psref=VS.rref.child('players');
+ VS.mref.on('value',s=>{VS.meta=s.val()||{};onMeta()},e=>vsLeave(dbErr(e)));
+ VS.psref.on('value',s=>{VS.players=s.val()||{};if(VS.meta.status==='lobby'&&!S.vs)lobby()});
+}
+function onMeta(){const m=VS.meta;
+ if(!m.status)return vsLeave('The room was closed by its host.');
+ if(m.status==='lobby'){if(S.vs)stopMatch();lobby()}
+ else if(m.status==='playing'){if(!S.vs)startMatch()}
+ else if(m.status==='over'){if(S.vs)vsResult(m.result||{})}
+ else if(m.status==='abandoned'){if(S.vs)vsResult({w:'none',why:'left'})}}
+const roleName=r=>r==='guard'?'Night guard':CHI[r]&&VS_CHARS.includes(r)?CHI[r].n:'choosing...';
+function lobbyCheck(){const ps=Object.values(VS.players),roles=ps.map(p=>p.role);
+ if(ps.length<2)return'Waiting for at least one more player.';
+ if(roles.some(r=>!r))return'Everyone needs to pick a side.';
+ if(roles.filter(r=>r==='guard').length!==1)return'Exactly one player must be the night guard.';
+ if(new Set(roles).size!==roles.length)return'Two players picked the same animatronic.';
+ return''}
+function lobby(){
+ if(!VS.code)return;S.state='title';updBtns();
+ const m=VS.meta,ps=VS.players,me=ps[FB.uid]||{},host=m.host===FB.uid,why=lobbyCheck(),taken={};
+ for(const u in ps)if(u!==FB.uid&&ps[u].role)taken[ps[u].role]=1;
+ const list=Object.entries(ps).sort((a,b)=>(a[1].t||0)-(b[1].t||0)).map(([u,p])=>`<li><b>${esc(p.name)}</b>${u===FB.uid?' (you)':''}${u===m.host?' · host':''} — ${esc(roleName(p.role))}</li>`).join('');
+ const rb=(r,inner)=>`<button data-go="vs-role-${r}" class="${me.role===r?'on':''}"${taken[r]?' disabled':''}>${inner}</button>`;
+ showOv(`<div class="panel wide"><p class="kick">Versus room · share this code with your friends</p><h2 class="code">${esc(VS.code)}</h2><ul class="plist">${list}</ul><p class="lbl">Pick your side</p><div class="roles">${rb('guard','<span>Night guard</span>')}${VS_CHARS.map(id=>rb(id,`<canvas width="12" height="12" data-i="${CH.indexOf(CHI[id])}"></canvas><span>${CHI[id].n}</span>`)).join('')}</div><p class="lbl">AI helpers (animatronics nobody picked)</p><div class="row">${VS_AI.map((n,k)=>`<button data-go="vs-ai-${k}" class="${(m.ai|0)===k?'on':''}"${host?'':' disabled'}>${n}</button>`).join('')}</div><p class="small">${host?(why||'Ready to start!'):'Waiting for the host to start the match.'+(why?' '+why:'')}</p><div class="row">${host?`<button class="big" data-go="vs-start"${why?' disabled':''}>Start match</button>`:''}<button data-go="vs-leave">Leave room</button></div></div>`,1)}
+function vsRole(r){if(VS.pref&&(r==='guard'||VS_CHARS.includes(r)))VS.pref.child('role').set(r).catch(e=>say(dbErr(e)))}
+function vsAi(k){if(VS.meta.host===FB.uid&&k>=0&&k<4)VS.mref.update({ai:k})}
+function vsStart(){if(VS.meta.host!==FB.uid||lobbyCheck())return;const ctrl={};let guard='';
+ for(const u in VS.players){const r=VS.players[u].role;if(r==='guard')guard=u;else ctrl[r]=u}
+ VS.rref.child('state').remove();VS.rref.child('cmds').remove();
+ VS.mref.update({status:'playing',guard,ctrl,result:null,started:TS()}).catch(e=>say(dbErr(e)))}
+function startMatch(){const m=VS.meta,me=VS.players[FB.uid]||{};initAudio();
+ if(m.guard===FB.uid)vsGuardStart(m);
+ else if(me.role&&m.ctrl&&m.ctrl[me.role]===FB.uid)vsAnimStart(me.role);
+ else showOv(`<div class="panel"><h2>Match in progress</h2><p>You are not in this match.</p><div class="row"><button data-go="vs-leave">Leave room</button></div></div>`,1)}
+function vsGuardStart(m){
+ S.vs=1;VS.savedUp=SV.up;SV.up={battery:0,doors:0,cams:0,bulbs:0,crank:0,alarm:0};
+ const L=VS_AIL[m.ai|0],lv=L==null?null:LV[L];
+ Object.assign(S,{state:'intro',night:8,time:0,power:100,dl:0,dr:0,ll:0,lr:0,mon:0,cam:3,v:[0,0,0],va:[0,0,0],da:[0,0],out:0,stat:0,lock:0,byOut:0,saves:0,plush:0,hour:50,lines:[]});
+ CH.forEach((c,i)=>{Object.assign(c,{lv:lv?lv[i]:0,ctrl:(m.ctrl||{})[c.id]||null,i:0,node:'ve',st:0,lt:0,t:(c.int||5)*(1+rand()),dt:0,m:c.kind==='box'?100:0,run:0,out:0,on:0,room:null,br:0,bp:0,cd:0,at:0});if(c.paths)c.path=c.paths[0];if(c.ctrl)c.lv=1});
+ const foes=CH.filter(c=>c.ctrl).map(c=>c.n).join(', ');
+ showOv(`<div class="panel"><h2>Versus<span>You are the night guard</span></h2><p>Players controlling ${esc(foes)} are coming for you. Survive until 6 AM.</p></div>`,1);updBtns();
+ VS.mref.onDisconnect().update({status:'abandoned'});
+ VS.cref=VS.rref.child('cmds');VS.cref.on('child_added',s=>{const d=s.val();s.ref.remove();if(d&&S.state==='play'&&VS.meta.ctrl&&VS.meta.ctrl[d.c]===d.uid)vsCmd(d)});
+ VS.sref=VS.rref.child('state');clearInterval(VS.snapT);VS.snapT=setInterval(()=>{if(S.vs===1&&(S.state==='play'||S.state==='intro'))VS.sref.set(vsSnap()).catch(()=>{})},200);
+ later(2500,()=>{if(S.state==='intro'&&S.vs===1){S.state='play';$('ov').hidden=true;humOn()}});
+}
+function vsSnap(){return{tm:+S.time.toFixed(1),pw:Math.round(S.power),mon:S.mon,cam:S.cam,ll:S.ll,lr:S.lr,out:S.out,h:S.hour,
+ ch:CH.filter(c=>c.lv).map(c=>[c.id,c.i|0,c.node||'ve',c.paths?Math.max(0,c.paths.indexOf(c.path)):0,Math.round(c.m||0),c.run|0,c.on|0,c.room||'',+(c.at||0).toFixed(1),+(c.cd||0).toFixed(1)])}}
+function fizzGo(c){c.run=1;c.rt=3;c.fs=0;if(S.mon&&camRoom()==='arcade')S.stat=1;say('Something is SPRINTING down the left side!')}
+function ventResolve(c){const k='LMR'.indexOf(c.node[0]);
+ if(S.v[k]){S.saves++;clang((SHAFT[k]+1-OC[0])/OC[0]);c.node=rand()<.25?'vD':'ve';c.at=0;say(`Something claws at the ${VN[k]} vent grate... then scrambles away.`)}else kill(c)}
+function vsCmd(d){const c=CHI[d.c];if(!c||!c.ctrl||c.cd>0)return;const a=d.a,s=d.s,cool=COOL[c.id]||4;
+ if(c.kind==='run'){if(a==='atk'&&c.m>=100&&!c.run){fizzGo(c);c.cd=cool}return}
+ if(c.kind==='vent'){const n=c.node;let nx=null;
+  if(a==='adv')nx=n==='ve'?'vt':n==='vD'?'L2':/^[LMR]1$/.test(n)?n[0]+'2':/^[LMR]2$/.test(n)?n[0]+'d':null;
+  else if(a==='sh'&&n==='vt'&&/^[LMR]$/.test(s))nx=s+'1';
+  else if(a==='x'&&/^[LMR][12]$/.test(n)&&/^[LMR]$/.test(s)&&s!==n[0]&&(n[0]==='M'||s==='M'))nx=s+'2';
+  else if(a==='back')nx=n==='vt'||n==='vD'?'ve':/^[LMR]1$/.test(n)?'vt':/^[LMR]2$/.test(n)?n[0]+'1':/^[LMR]d$/.test(n)?n[0]+'2':null;
+  else if(a==='atk'&&/^[LMR]d$/.test(n)&&c.at>=2.5){c.cd=cool;ventResolve(c);return}
+  if(nx){c.node=nx;c.at=0;c.cd=cool;rattle(VP[nx]);if(S.mon&&camRoom()==='vents')S.stat=.6;if(nx[1]==='d')sensor(VN['LMR'.indexOf(nx[0])]+' vent')}
+  return}
+ if(!c.path)return;
+ const loc=c.path[c.i],watched=S.mon&&camRoom()===loc;
+ if(a==='adv'&&!isDoor(loc)){if(c.paths&&c.i===0)c.path=c.paths[s?1:0];if((c.freeze||c.push)&&watched)return;if(c.camMove&&!S.mon)return;move(c,c.i+1);c.at=0;c.cd=cool}
+ else if(a==='back'&&c.i>0){move(c,c.i-1);c.at=0;c.cd=cool}
+ else if(a==='atk'&&isDoor(loc)&&c.at>=2.5){c.cd=cool;doorResolve(c,loc)}
+}
+function ctrlTick(c,dt){
+ c.cd=Math.max(0,(c.cd||0)-dt);
+ if(c.kind==='run'){AI.run(c,dt,0);return}
+ if(c.kind==='vent'){if(c.node[1]==='d')c.at=(c.at||0)+dt;return}
+ if(!c.path)return;
+ const loc=c.path[c.i];
+ if(isDoor(loc)){c.at=(c.at||0)+dt;
+  if(c.invis){c.br-=dt;if(c.br<=0){c.br=2.2;breath(panOf(loc))}}
+  if(c.light&&(loc==='wdoor'?S.ll:S.lr)){c.lt+=dt;if(c.lt>=CLY()){S.saves++;hiss(panOf(loc));retreat(c,0);c.cd=3;say('Clyde hisses at the light and scuttles back to the Party Room.')}}}
+ if(c.push){const w=S.mon&&camRoom()===loc;if(w&&c.i>0){c.st+=dt;if(c.st>=PUSH){c.st=0;c.i--;c.at=0;S.saves++;S.stat=1;tone(220,.4,'sawtooth',.1,0,-120);say(`Gary flinches and backs off into the ${ROOMS[c.path[c.i]].n}.`)}}else c.st=0}
+}
+function vsEnd(w,c,why){clearInterval(VS.snapT);VS.snapT=null;if(VS.cref){VS.cref.off();VS.cref=null}
+ if(VS.mref){VS.mref.onDisconnect().cancel();VS.mref.update({status:'over',result:{w,by:c?c.id:'',why:why||''}}).catch(()=>{})}}
+function vsResult(r){
+ clearInterval(VS.snapT);VS.snapT=null;if(VS.sref&&S.vs===2){VS.sref.off();VS.sref=null}
+ S.state='vsover';humOff();$('side').classList.remove('anim');$('animPanel').hidden=true;
+ const me=VS.players[FB.uid]||{},isG=VS.meta.guard===FB.uid,host=VS.meta.host===FB.uid,by=r.by&&CHI[r.by]?CHI[r.by]:null;
+ let h,sub;
+ if(r.w==='guard'){h='Guard wins!';sub='The night guard made it to 6 AM.'}
+ else if(r.w==='anim'){h='Animatronics win!';sub=r.why==='power'?'The guard ran out of power in the dark.':`${by?by.n:'An animatronic'} got into the office.`}
+ else{h='Match over';sub=r.why==='left'?'The night guard left the match.':'The match ended.'}
+ const mine=isG?(r.w==='guard'?'You survived the night.':r.w==='anim'?'You got caught.':''):(r.w==='anim'?(me.role===r.by?'You landed the jumpscare!':'Your team got the guard!'):r.w==='guard'?'The guard held out this time.':'');
+ showOv(`<div class="panel">${by&&r.w==='anim'?`<canvas class="big-spr" width="12" height="12" data-i="${CH.indexOf(by)}"></canvas>`:''}<h2${r.w==='anim'&&isG?' class="dead"':''}>${h}<span>${esc(sub)}</span></h2><p>${esc(mine)}</p><div class="row">${host?'<button class="big" data-go="vs-rematch">Back to lobby</button>':''}<button data-go="vs-leave">Leave room</button></div>${host?'':'<p class="small">Waiting for the host to start a rematch.</p>'}</div>`,1)}
+function vsRematch(){if(VS.meta.host!==FB.uid)return;VS.rref.child('state').remove();VS.rref.child('cmds').remove();VS.mref.update({status:'lobby',result:null,ctrl:null,guard:null})}
+function stopMatch(){clearInterval(VS.snapT);VS.snapT=null;if(VS.cref){VS.cref.off();VS.cref=null}if(VS.sref){VS.sref.off();VS.sref=null}
+ if(S.vs===1&&VS.mref)VS.mref.onDisconnect().cancel();if(VS.savedUp){SV.up=VS.savedUp;VS.savedUp=null}
+ S.vs=0;S.role=null;humOff();$('side').classList.remove('anim');$('animPanel').hidden=true;CH.forEach(c=>{c.ctrl=null;c.lv=0});S.state='title';updBtns()}
+function vsLeave(msg=''){stopMatch();
+ if(VS.mref)VS.mref.off();if(VS.psref)VS.psref.off();
+ if(VS.pref){VS.pref.onDisconnect().cancel();VS.pref.remove().catch(()=>{})}
+ if(VS.mref&&VS.meta.host===FB.uid&&VS.meta.status!=='playing')VS.mref.remove().catch(()=>{});
+ Object.assign(VS,{code:null,rref:null,mref:null,psref:null,pref:null,meta:{},players:{}});vsMenu(msg)}
+/* animatronic player's side */
+function vsAnimStart(role){S.vs=2;S.role=role;S.state='watch';S.night=8;$('ov').hidden=true;
+ CH.forEach(c=>{c.lv=0;c.ctrl=null;c.i=0;c.node='ve';c.m=0;c.run=0;c.on=0;c.room=null;c.at=0;c.cd=0;if(c.paths)c.path=c.paths[0]});
+ $('side').classList.add('anim');$('animPanel').hidden=false;VS.opKey='';
+ const c=CHI[role];$('aName').textContent='You are '+c.n;$('aHow').textContent=VSHOW[role]||c.how;
+ const g=$('aSpr').getContext('2d');g.clearRect(0,0,12,12);g.drawImage(c.spr,0,0);
+ VS.sref=VS.rref.child('state');VS.sref.on('value',s=>applySnap(s.val()));animUI()}
+function applySnap(d){if(!d||S.vs!==2)return;
+ S.time=+d.tm||0;S.power=+d.pw||0;S.mon=d.mon?1:0;S.cam=CAMS[d.cam]?+d.cam:3;S.ll=d.ll?1:0;S.lr=d.lr?1:0;S.out=d.out?1:0;S.hour=+d.h||50;
+ CH.forEach(c=>c.lv=0);
+ (Array.isArray(d.ch)?d.ch:Object.values(d.ch||{})).forEach(e=>{if(!Array.isArray(e))return;const c=CHI[e[0]];if(!c)return;c.lv=1;
+  if(c.paths)c.path=c.paths[e[3]?1:0];c.i=Math.max(0,Math.min(c.path?c.path.length-1:0,e[1]|0));c.node=VP[e[2]]?e[2]:'ve';
+  c.m=+e[4]||0;c.run=e[5]?1:0;c.on=e[6]?1:0;c.room=ROOMS[e[7]]?e[7]:null;c.at=+e[8]||0;c.cd=+e[9]||0});
+ if(!CHI[S.role].lv)CHI[S.role].lv=1;animUI()}
+const placeName=l=>({wdoor:'the left door',edoor:'the right door',bdoor:'both doors'})[l]||(ROOMS[l]?ROOMS[l].n:l);
+function animLoc(c){if(c.kind==='vent'){const n=c.node;return n==='ve'?'Vent entrance':n==='vt'?'Vent junction':n==='vD'?'Party Room vent':`${VN['LMR'.indexOf(n[0])]} ${n[1]==='1'?'shaft (top)':n[1]==='2'?'shaft (lower)':'vent grate'}`}
+ if(c.kind==='run')return c.run?'Sprinting down the West Hall':'Arcade booth';return placeName(c.path[c.i])}
+function animWatched(c){if(c.kind==='vent')return S.mon&&S.cam===9;if(c.kind==='run')return S.mon&&camRoom()==='arcade';
+ const l=c.path[c.i];if(isDoor(l))return(l==='wdoor'&&S.ll)||(l==='edoor'&&S.lr)||(l==='bdoor'&&(S.ll||S.lr));return S.mon&&camRoom()===l}
+function animOpts(c,w){const R=c.cd<=0,o=[];
+ if(c.kind==='run'){o.push({a:'atk',label:'SPRINT!',en:R&&!c.run&&c.m>=100,key:'Space'});return o}
+ if(c.kind==='vent'){const n=c.node;
+  if(n==='ve')o.push({a:'adv',label:'Crawl into the vents',en:R,key:'W'});
+  else if(n==='vD')o.push({a:'adv',label:'Crawl to the left shaft',en:R,key:'W'});
+  else if(n==='vt')['L','M','R'].forEach((s,k)=>o.push({a:'sh',s,label:'Take the '+VN[k]+' shaft',en:R,key:String(k+1)}));
+  else if(/^[LMR][12]$/.test(n)){o.push({a:'adv',label:n[1]==='1'?'Crawl down':'Drop to the grate',en:R,key:'W'});
+   (n[0]==='M'?['L','R']:['M']).forEach(s=>o.push({a:'x',s,label:'Cross to the '+VN['LMR'.indexOf(s)]+' shaft',en:R,key:s==='L'?'A':s==='R'?'D':(n[0]==='L'?'D':'A')}))}
+  else if(n[1]==='d')o.push({a:'atk',label:'ATTACK!',en:R&&c.at>=2.5,key:'Space'});
+  if(n!=='ve')o.push({a:'back',label:'Back up',en:R,key:'S'});return o}
+ const l=c.path[c.i],door=isDoor(l);
+ if(c.paths&&c.i===0)o.push({a:'adv',s:0,label:'Go left',en:R,key:'A'},{a:'adv',s:1,label:'Go right',en:R,key:'D'});
+ else if(!door){const block=((c.freeze||c.push)&&w)||(c.camMove&&!S.mon);o.push({a:'adv',label:'Advance to '+placeName(c.path[c.i+1]),en:R&&!block,key:'W'})}
+ if(door)o.push({a:'atk',label:c.steal?'Chew the cables':'ATTACK!',en:R&&c.at>=2.5,key:'Space'});
+ if(c.i>0)o.push({a:'back',label:'Retreat',en:R,key:'S'});return o}
+function animUI(){const c=CHI[S.role];if(!c||S.vs!==2||S.state!=='watch')return;
+ const w=animWatched(c);
+ $('aLoc').textContent='Location: '+animLoc(c);
+ $('aWarn').textContent=S.out?'The power is out!':w?'The guard is watching you!':'';
+ let info=c.cd>0?`Moving again in ${c.cd.toFixed(1)}s`:'Ready to move';
+ if(c.kind==='run')info=(c.run?'Sprinting!':`Meter ${Math.round(c.m)}%`)+' · '+info;
+ const atDoor=c.kind==='vent'?c.node[1]==='d':!!(c.path&&isDoor(c.path[c.i]));
+ if(atDoor)info+=c.at<2.5?` · attack ready in ${(2.5-c.at).toFixed(1)}s`:' · attack ready';
+ $('aCd').textContent=info;
+ const ops=animOpts(c,w),key=JSON.stringify(ops);
+ if(key!==VS.opKey){VS.opKey=key;VS.ops=ops;$('aBtns').innerHTML=ops.map((o,k)=>`<button data-k="${k}" class="${o.a==='atk'?'atk':''}"${o.en?'':' disabled'}>${esc(o.label)}<kbd>${o.key}</kbd></button>`).join('')}}
+function animSend(o){if(!o||!o.en||!VS.rref||S.vs!==2)return;const pr=VS.rref.child('cmds').push({uid:FB.uid,c:S.role,a:o.a,s:o.s==null?'':o.s});if(pr&&pr.catch)pr.catch(e=>say(dbErr(e)));initAudio();tone(600,.04,'square',.04)}
+$('aBtns').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)animSend(VS.ops[+b.dataset.k])});
+function renderAnim(now){
+ cx.imageSmoothingEnabled=false;cx.drawImage(base,0,0);fixtures();guard(now);
+ const holes=[];if(!S.out){if(S.ll)holes.push([...LIGHT.ll,.9]);if(S.lr)holes.push([...LIGHT.lr,.9])}
+ darkness(S.out?.88:.62,holes,!S.out,.95);
+ ['ll','lr'].forEach(k=>{if(S[k]&&!S.out){cx.fillStyle='rgba(255,230,140,.14)';cx.fillRect(...LIGHT[k].map(t))}});
+ if(S.mon&&!S.out){const rs=camRects(camRoom());cx.strokeStyle='#7cff6b';cx.lineWidth=2;cx.setLineDash([5,4]);rs.forEach(([x,y,w,h])=>cx.strokeRect(t(x)+1,t(y)+1,t(w)-2,t(h)-2));cx.setLineDash([]);const [lx,ly]=rs[0].map(t);label('GUARD CAM',lx+2,ly+2)}
+ CH.forEach((c,k)=>{if(!c.lv)return;let p=null;
+  if(c.kind==='vent')p=VP[c.node];else if(c.kind==='run')p=c.run?[6,26]:c.home;else if(c.kind==='box')p=c.home;
+  else if(c.kind==='stan'){if(c.room){const [x,y,w,h]=camRects(c.room)[0];p=[x+w/2,y+h/2]}}
+  else if(c.kind==='hollow'||c.kind==='tix')p=c.on?c.spot:null;else p=spot(c,k);
+  if(!p)return;sprite(c,p);
+  if(c.id===S.role){const x=t(p[0]),y=t(p[1])-22-Math.round(Math.sin(now*6)*2);cx.fillStyle='#ffd84a';for(let r=0;r<5;r++)cx.fillRect(x-r,y-r,1+r*2,1)}});
+}
 
 drawBase();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawBase);
