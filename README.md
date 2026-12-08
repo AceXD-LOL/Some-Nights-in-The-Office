@@ -79,7 +79,7 @@ One player is the **night guard**; up to four others each control an animatronic
 
 **Animatronic controls:** W advance · S retreat · Space attack · 1/2/3 pick a vent shaft · A/D go left/right or cross shafts. Every move has a short cooldown, and at a door you must wait 2.5 seconds before you can attack. You can't see whether a door is closed, so attacking is a gamble. If it's shut you're sent back. Each character keeps its rules: Hattie and Gary can't move while watched, Mimi only moves while the guard's cameras are on, Clyde ignores doors but flees from the hall light, and so on. You can see when the guard's camera is on your room and when a hall light is on you.
 
-**Crank generator (guard only):** click the button (or press G) as fast as you can to win back power, +0.25% per click, up to 5 clicks a second. It only works with the cameras down and both doors open, and the animatronic players get a warning while you're cranking.
+**Power coins (guard only):** there's no generator. A power coin appears in a random room every 12–20 seconds (up to 2 at once, each lasts 25 seconds), with a chime that's panned toward where it is. Find it on the cameras and click it on the map for +5% power. Animatronic players can see the coins too, so they know where the guard is likely to look.
 
 The guard's browser runs the match and shares it with everyone through Firebase Realtime Database (anonymous sign-in). Shop upgrades are switched off in Versus so it's fair.
 
