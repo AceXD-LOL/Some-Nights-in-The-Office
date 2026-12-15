@@ -93,7 +93,7 @@ The guard's browser runs the match and shares it with everyone through Firebase 
 
 ## Profile
 
-The first time you open the game it asks for your name and an avatar (any of the animatronics). Your profile badge sits on the right of the header: avatar with your name underneath, and your wallet beside it. Click it any time outside a night to change your name or avatar. Your name and avatar also show in Versus lobbies.
+The first time you open the game it asks for your name and an avatar (any of the animatronics). Your profile badge sits on the right side of the page (above the game on narrower screens): avatar with your name underneath, and your wallet beside it. Click it any time outside a night to change your name or avatar. Your name and avatar also show in Versus lobbies.
 
 ## Test menu
 
