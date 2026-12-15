@@ -1,4 +1,4 @@
-# Some Nights in the Office — Gator Gary's Night Shift
+# Some Nights in the Office
 
 A retro, top-down, FNAF-style survival horror game in a single HTML file.
 

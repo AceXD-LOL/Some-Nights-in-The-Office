@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gator Gary's Night Shift</title>
+<title>Some Nights in the Office</title>
 <link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABSElEQVR4Xu2a4Q2CMBCFW+MCDsEKuIhMiYvICgzhCDUEiVQqOby2XLn3/URCvNf32qPFGAAAAEAt1qu8al0UJfrGf65gziL/W6yBIHAi3HNoIMChh5cABCCIdGj4q8DlthSodrzl9HnPJrp6B6gXgB+BjtD01bxEpIQvABWKUBNVS30qm6gCzMeZ4AsRRBWASigQewmmfhJUL0DUCOxlYw5wgDGzOalv1sXMuDzlgh+BP5ocSVHZJkDoxadwMAdkG8AtUcHrcD7UR0C9AMMc8FmVuFtZBaLeARCgQNdGBQJElbNAFp2ge4xVWDsuDi5wxvHrt9D172v2Kksl3wHdu2pFqI8ABFDk9iAQAA5QDhyg3ABwABwgKgJDK565HfcPaVJsiU1fhlC2xafiM34rnP5cIFR45lFeQ1YEdiB9BELAAQAAAAAQwAvOIzTw4c7rgAAAAABJRU5ErkJggg==">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAC50lEQVR4Xu3d0XHaUBRAQZNJAynCLZBG4iqdRuIWXIRLIGN/eTKSEMSA3mH3OwIRzlyehZAeHgAAAAAAAAAAAAAAAACYsVv1P/P4fFj170bw+rTuNTOkb0PuNcwQNCmCJuV76tVUlf6GuTATmhRBkyJoUgRNiqBJETQpgiZF0KQImhRBkyJoUgRNiqBJETQp93f66P4w3s/J3n6norskE5oUQZMy3pLjx6/UG8DXMqFJETQpgiZF0KQImpTxjnK8e7nC5en2433/woMJTYslBymCJmXMNfQtXGPd/i/r+JOZ0KQImpTkkmPNAbcrHPjjBkxoUpIT+trWfCJM8Snx9UxoUgRNiqBJETQpgiZF0KQImhRBkyJoUpLfFPoG7n6Z0KQImhRBkyJoUt7/KDx+9uPr02Ve9OPzZR6Xu2VCkzLmYTu/hmbGmEFvjOPe23HboF2Nny9mDU2KoEkRNCmCJkXQpAialNsethuJL3OGYEKTImhSBE2KoEkRNCmCJkXQpAiaFEGTImhSBE3K+7kcx38Stz8cv9QBbIAJTYqgSRE0KYImRdCkCJoUQZMiaFIETYqgSRE0KYImRdCkCJqU7V0K7GXibNZTLsM1tf1nS481t+0pz89NrQ768Gd6P3e7+dOpD2ecRj31cHPPPWVhdz4sPdbctlPb7H7e9H1jxrolx8uxTGAb1gUNgxA0KYImRdCkCJoUQZMiaFIETYqgSRE0KYImRdCkCJoUQZMiaFIETYqgSRE0KYImRdCkCJoUQZMiaFIETYqgSRE0KYImRdCkCJoUQZMiaFIETcrqK/hzYUsXlX98Plz42TNMaFJWT+jd/M1UZqfHwjYnWbqPy4TFaXZknya3/dhmf8YNY7i6dUGf/2Zu8aNyfp/m74K1xdfBhHVB34v/uX2bGyttgjU0KYImRdCkCJoUQZMyf6Puz84/bHc/HOXYBBOaFEGTImhSBE2KoAEAAAAAAAAAAAAAAAAAGM5fdQ89hKE3BjoAAAAASUVORK5CYII=">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -127,7 +127,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 <body>
 <div class="cab">
   <header class="marq">
-    <h1>Gator Gary's<small>Night Shift</small></h1>
+    <h1>Some Nights in the Office<small>A night shift at Gator Gary's</small></h1>
     <p>Fifteen animatronics, One nightguard</p>
   </header>
   <div class="checker"></div>
@@ -623,7 +623,7 @@ function buy(id){const it=SHOP.find(x=>x.id===id);if(!it)return;const o=own(it);
 function shopFrom(){const st=S.state,n=S.night;return st==='note'||st==='dead'?n:st==='win'?(n===7?7:n<6?n+1:0):0}
 function showOv(h,nf){const o=$('ov');o.innerHTML=h;o.hidden=false;if(!nf)o.scrollTop=0;o.querySelectorAll('canvas[data-i]').forEach(k=>k.getContext('2d').drawImage(CH[+k.dataset.i].spr,0,0));o.querySelectorAll('canvas[data-s]').forEach(k=>{const it=SHOP.find(x=>x.id===k.dataset.s);if(it)k.getContext('2d').drawImage(it.spr,0,0)});const b=o.querySelector('button');if(b&&!nf)b.focus({preventScroll:true})}
 function title(){S.state='title';updBtns();
- showOv(`<div class="panel"><h2>Gator Gary's<span>Night Shift</span></h2><p>Fifteen animatronics. Watch the cameras, light the halls, seal the vents, and make it to 6 AM without running out of power.</p><div class="row"><button class="big" data-go="new">Start Night 1</button>${best>1?`<button class="big" data-go="cont">Continue Night ${best}</button>`:''}${best>=6?'<button data-go="custom">Custom night</button>':''}<button data-go="shop">Shop ($${SV.money})</button><button data-go="vs">Versus (online)</button></div><p class="small">A/D doors · Q/E lights · Z/X/C vents · W wind · Space cameras · 1–9 rooms</p></div>`)}
+ showOv(`<div class="panel"><h2>Some Nights in the Office<span>A night shift at Gator Gary's</span></h2><p>Fifteen animatronics. Watch the cameras, light the halls, seal the vents, and make it to 6 AM without running out of power.</p><div class="row"><button class="big" data-go="new">Start Night 1</button>${best>1?`<button class="big" data-go="cont">Continue Night ${best}</button>`:''}${best>=6?'<button data-go="custom">Custom night</button>':''}<button data-go="shop">Shop ($${SV.money})</button><button data-go="vs">Versus (online)</button></div><p class="small">A/D doors · Q/E lights · Z/X/C vents · W wind · Space cameras · 1–9 rooms</p></div>`)}
 function customPanel(){S.state='title';updBtns();
  showOv(`<div class="panel" style="max-width:none"><h2>Custom night<span>Set each animatronic from 0 to 20</span></h2><div class="cn">${CH.map((c,i)=>`<label><canvas width="12" height="12" data-i="${i}"></canvas><span>${c.n}</span><input type="range" min="0" max="20" value="${custom[i]}" data-k="${i}" aria-label="${c.n} difficulty"><b id="cv${i}">${custom[i]}</b></label>`).join('')}</div><div class="row"><button data-go="p0">All 0</button><button data-go="p5">All 5</button><button data-go="p10">All 10</button><button data-go="p20">All 20</button></div><div class="row"><button class="big" data-go="cstart">Start custom night</button><button data-go="title">Back</button></div></div>`)}
 function saveCustom(){try{localStorage.setItem('ggns-custom',JSON.stringify(custom))}catch(e){}}
