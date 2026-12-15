@@ -97,6 +97,9 @@ kbd{display:block;font:inherit;opacity:.6;margin-top:5px;font-size:9px}
 .ih{display:flex;align-items:center;gap:10px}.ih canvas{width:48px;height:48px;image-rendering:pixelated;flex:none;background:#0a0710;border-radius:4px;padding:4px}.ih h3{margin:0}
 .item .own{color:var(--mut);font-size:16px;margin-top:auto}
 .pay{margin:10px auto;border-collapse:collapse;font-size:20px;min-width:260px}.pay td{padding:2px 8px;text-align:left}.pay td+td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.pay .tot td{border-top:2px solid var(--y);color:var(--y)}
+button.tiny{font-size:9px;padding:8px 12px;min-height:36px;background:#2a1f3d;color:var(--mut)}
+.cheats button.on{background:var(--g);color:#08200b}
+.cheats{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:10px 0}
 button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .side.anim .ctrl,.side.anim .cams,.side.anim .lbl{display:none}
 .apanel{display:flex;flex-direction:column;gap:8px;background:#0a0710;border:2px solid #3b2b52;border-radius:6px;padding:12px}
@@ -454,7 +457,7 @@ const usage=()=>1+S.dl+S.dr+S.ll+S.lr+S.mon+S.v[0]+S.v[1]+S.v[2];
 const drain=()=>1+(S.dl+S.dr+S.v[0]+S.v[1]+S.v[2])*(SV.up.doors?.7:1)+(S.ll+S.lr)*(SV.up.bulbs?.5:1)+S.mon*(SV.up.cams?.5:1);
 const calm=()=>['title','note','shop'].includes(S.state);
 const camRoom=()=>CAMS[S.cam];
-const nightName=n=>n===7?'Custom':n===8?'Versus':String(n);
+const nightName=n=>(n===7?'Custom':n===8?'Versus':String(n))+(S.cheat&&n!==8?' (test)':'');
 function camRects(id){if(id==='vents')return VENTS;if(id==='westhall')return[[2,23,6,7]];if(id==='easthall')return[[25,23,5,7]];return[ROOMS[id].r]}
 function spot(c,k){
  if(c.kind==='vent')return VP[c.node];
@@ -573,7 +576,7 @@ function update(dt){
  for(let k=0;k<3;k++)S.va[k]+=(S.v[k]-S.va[k])*Math.min(1,dt*14);
  S.stat=Math.max(0,S.stat-dt*1.6);S.lock=Math.max(0,S.lock-dt);S.safe=Math.max(0,(S.safe||0)-dt);if(S.vs===1&&!S.out)coinTick(dt);
  if(S.out){S.outT+=dt;if(S.outT>S.outK)kill(CHI.hattie,1);return}
- S.power-=dt*.1*drain()*(S.night===6||S.night===7?1.1:1);
+ S.power-=dt*.1*drain()*(S.night===6||S.night===7?1.1:1);if(S.cheat&&CHEAT.inf)S.power=100;
  if(S.power<=0){S.power=0;powerOut();return}
  const grace=S.night<=2?15:6;
  for(const c of CH){if(c.ctrl){ctrlTick(c,dt);if(S.state!=='play')return;continue}if(!c.lv)continue;AI[c.kind](c,dt,grace);if(S.state!=='play')return}
@@ -601,6 +604,7 @@ function powerOut(){
 function kill(c,byOut=0){
  if(S.state!=='play')return;
  if(S.vs===1&&S.safe>0){repel(c);return}
+ if(S.cheat&&CHEAT.god&&!S.vs){repel(c);if(byOut){S.out=0;S.power=100;S.outT=0;humOn()}S.stat=1;tone(330,.2,'triangle',.1);say(`${c.n} would have got you there. (No jumpscares is on.)`);return}
  if(S.plush&&!byOut){S.plush=0;S.saves++;repel(c);S.stat=1;tone(660,.15,'triangle',.15);later(150,()=>tone(990,.25,'triangle',.15));say(`Squeak! Your Lucky Gator Plush scared off ${c.n}. (plush used up)`);return}
  S.state='scare';S.byOut=byOut;humOff();
  const g=$('sc').getContext('2d');g.clearRect(0,0,12,12);g.drawImage(c.spr,0,0);
@@ -608,12 +612,13 @@ function kill(c,byOut=0){
  later(1500,()=>{$('scare').classList.remove('show');if(S.vs){S.catches.push([c.id,(VS.meta.ctrl||{})[c.id]||'']);
    if(S.lives>1){S.lives--;repel(c);if(byOut){S.out=0;S.power=25;S.outT=0}S.safe=4;S.state='play';humOn();VS.sref.set(vsSnap()).catch(()=>{});say(`${c.n} caught you! ${S.lives} ${S.lives===1?'life':'lives'} left. 4 seconds of safety.`);return}
    S.lives=0;vsEnd('anim',c,byOut?'power':'');return}S.state='dead';
-  const hrs=Math.floor(S.time/S.hour),hp=hrs*4;SV.money+=hp;save();
-  showOv(`<div class="panel"><h2 class="dead">Game over</h2><p>${c.n} got you at ${clock()} on ${S.night===7?'the Custom Night':'Night '+S.night}.</p><p class="small">${byOut?'The power ran out. Close doors and vents only when something is actually there.':(c.tip||c.how)}</p><p>Hazard pay: $${hp} (${hrs} ${hrs===1?'hour':'hours'} worked). Wallet: $${SV.money}</p><div class="row"><button class="big" data-go="retry">Retry</button><button data-go="shop">Shop</button><button data-go="title">Back</button></div></div>`)});
+  const hrs=Math.floor(S.time/S.hour),hp=S.cheat?0:hrs*4;if(hp){SV.money+=hp;save()}
+  showOv(`<div class="panel"><h2 class="dead">Game over</h2><p>${c.n} got you at ${clock()} on ${S.night===7?'the Custom Night':'Night '+S.night}.</p><p class="small">${byOut?'The power ran out. Close doors and vents only when something is actually there.':(c.tip||c.how)}</p><p>${S.cheat?'Test run: no pay.':`Hazard pay: $${hp} (${hrs} ${hrs===1?'hour':'hours'} worked). Wallet: $${SV.money}`}</p><div class="row"><button class="big" data-go="retry">Retry</button><button data-go="shop">Shop</button><button data-go="title">Back</button></div></div>`)});
 }
 function win(){
  S.state='win';humOff();chime();
  if(S.vs){vsEnd('guard');return}
+ if(S.cheat){showOv(`<div class="panel"><h2>6:00 AM<span>Test run of ${S.night===7?'the Custom Night':'Night '+S.night} survived</span></h2><p class="small">Pay and night unlocks are off for test runs.</p><div class="row"><button class="big" data-go="cheat">Test menu</button><button data-go="title">Back</button></div></div>`);return}
  const n=S.night,base=n===7?20+Math.round(custom.reduce((a,b)=>a+b,0)/3):30+10*n,pw=Math.round(Math.max(0,S.power)/2),sv=S.saves*4,tot=base+pw+sv;
  SV.money+=tot;save();
  const slip=`<table class="pay"><tr><td>Shift pay</td><td>$${base}</td></tr><tr><td>Power left (${Math.round(Math.max(0,S.power))}%)</td><td>+$${pw}</td></tr><tr><td>Close calls ×${S.saves}</td><td>+$${sv}</td></tr><tr class="tot"><td>Paid tonight</td><td>$${tot}</td></tr></table><p class="small">Wallet: $${SV.money}</p>`;
@@ -622,6 +627,9 @@ function win(){
  const fin=n===6,wk=n===5;
  showOv(`<div class="panel"><h2>6:00 AM<span>Night ${n} survived</span></h2><p>${fin?'You beat the shift that was never on the schedule. Hattie tips her hat.':wk?'Night 6 and the Custom Night are now open...':'The ovens hum back to life. The band shuffles back to the stage.'}</p>${slip}<div class="row">${fin?'<button class="big" data-go="shop">Shop</button><button data-go="custom">Custom night</button>':`<button class="big" data-go="next">Night ${n+1}</button><button data-go="shop">Shop</button>`}<button data-go="title">Back</button></div></div>`);
 }
+const CHEAT={inf:0,god:0};
+function cheatMenu(){S.state='title';updBtns();
+ showOv(`<div class="panel"><h2>Test menu<span>Try out any night and its animatronics</span></h2><p class="small">Test runs don't pay you or unlock nights, so your real progress is safe.</p><p class="lbl">Jump to</p><div class="cheats">${[1,2,3,4,5,6].map(n=>`<button data-go="cheat-n-${n}">Night ${n}</button>`).join('')}<button data-go="cheat-custom">Custom night</button></div><p class="lbl">Cheats</p><div class="cheats"><button data-go="cheat-inf" class="${CHEAT.inf?'on':''}">Infinite power: ${CHEAT.inf?'On':'Off'}</button><button data-go="cheat-god" class="${CHEAT.god?'on':''}">No jumpscares: ${CHEAT.god?'On':'Off'}</button></div><div class="row"><button data-go="title">Back</button></div></div>`,1)}
 let shopNext=0;
 function shop(next){if(next!==undefined)shopNext=next;S.state='shop';updBtns();
  showOv(`<div class="panel wide"><h2>Prize counter<span>You have $${SV.money}</span></h2><div class="shop">${SHOP.map(it=>{const o=own(it),maxed=o>=it.max,price=it.p[Math.min(o,it.p.length-1)];return`<div class="item"><div class="ih"><canvas width="12" height="12" data-s="${it.id}"></canvas><h3>${it.n}</h3></div><p>${it.d}</p><p class="own">${it.perm?(it.max>1?`Level ${o} of ${it.max}`:o?'Owned':'Not owned'):`Holding ${o} of ${it.max}`}</p><button data-go="buy-${it.id}"${maxed||SV.money<price?' disabled':''}>${maxed?(it.perm?'Owned':'Full'):'Buy · $'+price}</button></div>`}).join('')}</div><div class="row">${shopNext?`<button class="big" data-go="night-${shopNext}">${shopNext===7?'Custom night':'Night '+shopNext}</button>`:''}<button data-go="title">Back</button></div></div>`)}
@@ -629,8 +637,8 @@ function buy(id){const it=SHOP.find(x=>x.id===id);if(!it)return;const o=own(it);
  SV.money-=price;if(it.perm)SV.up[id]++;else SV.inv[id]++;save();initAudio();tone(988,.08,'square',.08);later(90,()=>tone(1319,.12,'square',.08));const sc=$('ov').scrollTop;shop();$('ov').scrollTop=sc}
 function shopFrom(){const st=S.state,n=S.night;return st==='note'||st==='dead'?n:st==='win'?(n===7?7:n<6?n+1:0):0}
 function showOv(h,nf){const o=$('ov');o.innerHTML=h;o.hidden=false;if(!nf)o.scrollTop=0;o.querySelectorAll('canvas[data-i]').forEach(k=>k.getContext('2d').drawImage(CH[+k.dataset.i].spr,0,0));o.querySelectorAll('canvas[data-s]').forEach(k=>{const it=SHOP.find(x=>x.id===k.dataset.s);if(it)k.getContext('2d').drawImage(it.spr,0,0)});const b=o.querySelector('button');if(b&&!nf)b.focus({preventScroll:true})}
-function title(){S.state='title';updBtns();
- showOv(`<div class="panel"><h2>Some Nights in the Office<span>A night shift at Gator Gary's</span></h2><p>Sixteen animatronics. Watch the cameras, light the halls, seal the vents, and make it to 6 AM without running out of power.</p><div class="row"><button class="big" data-go="new">Start Night 1</button>${best>1?`<button class="big" data-go="cont">Continue Night ${best}</button>`:''}${best>=6?'<button data-go="custom">Custom night</button>':''}<button data-go="shop">Shop ($${SV.money})</button><button data-go="vs">Versus (online)</button></div><p class="small">A/D doors · Q/E lights · Z/X/C vents · W wind · Space cameras · 1–9 rooms</p></div>`)}
+function title(){S.state='title';S.cheat=0;updBtns();
+ showOv(`<div class="panel"><h2>Some Nights in the Office<span>A night shift at Gator Gary's</span></h2><p>Sixteen animatronics. Watch the cameras, light the halls, seal the vents, and make it to 6 AM without running out of power.</p><div class="row"><button class="big" data-go="new">Start Night 1</button>${best>1?`<button class="big" data-go="cont">Continue Night ${best}</button>`:''}${best>=6?'<button data-go="custom">Custom night</button>':''}<button data-go="shop">Shop ($${SV.money})</button><button data-go="vs">Versus (online)</button></div><p class="small">A/D doors · Q/E lights · Z/X/C vents · W wind · Space cameras · 1–9 rooms</p><p><button class="tiny" data-go="cheat">Test menu (cheats)</button></p></div>`)}
 function customPanel(){S.state='title';updBtns();
  showOv(`<div class="panel" style="max-width:none"><h2>Custom night<span>Set each animatronic from 0 to 20</span></h2><div class="cn">${CH.map((c,i)=>`<label><canvas width="12" height="12" data-i="${i}"></canvas><span>${c.n}</span><input type="range" min="0" max="20" value="${custom[i]}" data-k="${i}" aria-label="${c.n} difficulty"><b id="cv${i}">${custom[i]}</b></label>`).join('')}</div><div class="row"><button data-go="p0">All 0</button><button data-go="p5">All 5</button><button data-go="p10">All 10</button><button data-go="p20">All 20</button></div><div class="row"><button class="big" data-go="cstart">Start custom night</button><button data-go="title">Back</button></div></div>`)}
 function saveCustom(){try{localStorage.setItem('ggns-custom',JSON.stringify(custom))}catch(e){}}
@@ -639,6 +647,8 @@ $('ov').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g
  if(v==='new')startNight(1);else if(v==='cont')startNight(best);else if(v==='next')startNight(S.night+1);else if(v==='retry')startNight(S.night);
  else if(v==='custom')customPanel();else if(v==='cstart')startNight(7);
  else if(v==='clockin')clockIn();else if(v==='shop')shop(shopFrom());
+ else if(v==='cheat')cheatMenu();else if(v.startsWith('cheat-n-')){S.cheat=1;startNight(+v.slice(8))}else if(v==='cheat-custom'){S.cheat=1;customPanel()}
+ else if(v==='cheat-inf'){CHEAT.inf^=1;cheatMenu()}else if(v==='cheat-god'){CHEAT.god^=1;cheatMenu()}
  else if(v==='vs')vsMenu();else if(v==='vs-create')vsCreate();else if(v==='vs-join')vsJoin();else if(v==='vs-leave')vsLeave();else if(v==='vs-start')vsStart();else if(v==='vs-rematch')vsRematch();
  else if(v.startsWith('vs-role-'))vsRole(v.slice(8));else if(v.startsWith('vs-ai-'))vsAi(+v.slice(6));
  else if(v.startsWith('buy-'))buy(v.slice(4));else if(v.startsWith('night-'))startNight(+v.slice(6));
@@ -676,7 +686,7 @@ function hud(){
  const p=Math.ceil(S.power),u=calm()||S.out?0:usage(),pop=CHI.pop,showPop=!calm()&&pop.lv>0;
  const v=S.out?'NO POWER':S.lock>0?`CAMERAS REBOOTING ${Math.ceil(S.lock)}s`:S.mon?`CAM ${S.cam} · ${NAME(camRoom())}`:'Cams off';
  const el=Math.min(S.time,S.hour*6),hs=Math.ceil(S.hour-(el%S.hour))||S.hour,left=Math.ceil(S.hour*6-el),pm=Math.ceil(pop.m||0);
- const key=[S.night,clock(),p,u,v,hs,left,showPop,pm,pop.out,S.vs,S.lives,S.state].join('|');if(key===hudKey)return;hudKey=key;
+ const key=[S.night,S.cheat,clock(),p,u,v,hs,left,showPop,pm,pop.out,S.vs,S.lives,S.state].join('|');if(key===hudKey)return;hudKey=key;
  $('hn').textContent=nightName(S.night);$('hc').textContent=clock();$('hp').textContent=p+'%';
  $('hb').style.width=Math.min(100,p)+'%';$('hb').style.background=p>40?'var(--g)':p>15?'var(--y)':'var(--r)';
  const cls=u>=6?'u x':u>=4?'u h':'u';$('hu').innerHTML=[0,1,2,3,4,5,6,7,8].map(i=>`<span class="${i<u?cls:''}"></span>`).join('');

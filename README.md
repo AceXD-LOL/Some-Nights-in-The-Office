@@ -91,4 +91,8 @@ The guard's browser runs the match and shares it with everyone through Firebase 
 - **Where to play:** Versus needs a normal web host such as GitHub Pages (or opening `index.html` from your computer). The preview page on claude.ai blocks connections to outside servers, so Versus can't connect there; single-player still works everywhere.
 - The Firebase web config in `index.html` is meant to be public; the database rules are what protect the data.
 
+## Test menu
+
+The title screen has a small **Test menu (cheats)** button for trying out animatronics. It lets you jump straight to Nights 1–6 or the Custom Night, with optional **Infinite power** and **No jumpscares** (attacks just bounce off). Test runs don't pay you or unlock nights.
+
 Five nights of rising difficulty. Beating Night 5 unlocks Night 6 and the **Custom Night**, where you set each animatronic from 0 to 20. Progress is saved in your browser.
