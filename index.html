@@ -13,7 +13,7 @@
    IDEA: an old arcade cabinet you play the night guard's shift on
    PICTURE: a top-down pixel floor plan of a pizzeria with a vent maze, dark except what you light
    COLOUR and TYPE: night purple-black, gator green phosphor, alarm red, party yellow; Press Start 2P + VT323
-   LAYOUT: marquee, then screen beside a control panel; manual and cast of fifteen below */
+   LAYOUT: marquee, then screen beside a control panel; manual and cast of sixteen below */
 :root{color-scheme:dark;--bg:#0d0914;--ink:#efe6ff;--mut:#a99bc4;--g:#7cff6b;--r:#ff3b3b;--y:#ffd84a;--edge:#08050c}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:radial-gradient(1100px 600px at 50% -10%,#3a1f52 0,transparent 60%),var(--bg);color:var(--ink);font:20px/1.3 "VT323",monospace;overflow-x:clip}
@@ -128,7 +128,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 <div class="cab">
   <header class="marq">
     <h1>Some Nights in the Office<small>A night shift at Gator Gary's</small></h1>
-    <p>Fifteen animatronics, One nightguard</p>
+    <p>Sixteen animatronics, One nightguard</p>
   </header>
   <div class="checker"></div>
   <main class="deck">
@@ -187,7 +187,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
       <li>Every door, light, vent door and camera adds to <b>usage</b>. Run out of power and nothing closes.</li>
       <li>Before each night the manager leaves a <b>note</b> on how to handle tonight's new animatronics. At 6 AM you get <b>paid</b>: shift pay, a bonus for power left and for every close call. Spend it at the <b>Prize Counter</b> shop on upgrades and one-night items.</li>
       <li><b>Versus</b> (online): one friend is the guard, the others each control an animatronic. Create a room and share the code. In Versus the guard has <b>3 lives</b> and must find <b>power coins</b> on the cameras: click a coin on the map to get 5% power back.</li>
-      <li>Beat Night 5 to unlock Night 6 and the <b>Custom Night</b>, where you set all fifteen difficulties.</li>
+      <li>Beat Night 5 to unlock Night 6 and the <b>Custom Night</b>, where you set all sixteen difficulties.</li>
     </ol>
   </div>
   <div>
@@ -257,7 +257,7 @@ const CH=[
   tip:'Check the Arcade (cam 4) often. When you hear running, shut the left door.',
   spr:mk(['.o........o.','.oo......oo.','.oooooooooo.','oweooooooewo','oooooooooooo','.ooookkoooo.','..oowwwwoo..','.oooooooooo.','ohoooooooohr','.oo.oooo.oo.','.oo......oo.','.hh......hh.'])},
  {id:'nibbles',n:'Nibbles',kind:'path',home:[6.2,2.7],int:5,steal:1,
-  d:'Cable-chewing rat from Backstage. Never attacks, but if the left door is open when he arrives he eats 8% of your power.',
+  d:'Cable-chewing rat from Backstage. Keep him out: shut the left door while he is at it. He never jumpscares you, but if the door is open when he arrives he eats 8% of your power.',
   tip:'',
   path:['backstage','arcade','party','westhall','wdoor'],
   spr:mk(['............','.uu......uu.','uiuu....uuiu','.uuuuuuuuuu.','.uweuuuuewu.','.uuuuuuuuuu.','..uuuiiuuu..','...uwuuwu...','..uuuuuuuu..','..uuuuuuuu..','...k....k...','.........ii.'])},
@@ -296,7 +296,11 @@ const CH=[
  {id:'tix',n:'Mr. Tix',kind:'tix',spot:[19.6,27.9],int:8,
   d:'Walks into the office after 2 AM. While he is there, touch nothing at all until he leaves.',
   tip:'When Mr. Tix is in the office, don\'t press anything until he walks out.',
-  spr:mk(['...kkkkkk...','...kkkkkk...','...kaaaak...','.kkkkkkkkkk.','..ssssssss..','..seksseks..','..ssssssss..','..sskkkkss..','.kkkaaaakkk.','kkkkawwakkkk','kk.kkkkkk.kk','...kk..kk...'])}
+  spr:mk(['...kkkkkk...','...kkkkkk...','...kaaaak...','.kkkkkkkkkk.','..ssssssss..','..seksseks..','..ssssssss..','..sskkkkss..','.kkkaaaakkk.','kkkkawwakkkk','kk.kkkkkk.kk','...kk..kk...'])},
+ {id:'dusty',n:'Dusty',kind:'vent',friendly:1,off:.45,home:[17.2,11.4],int:6,
+  d:'Friendly vent-cleaning robot. When it reaches a grate you MUST leave that vent door open and let it into your office. It tidies up, gives you +6% power and leaves. Shut the vent on it and it snaps.',
+  tip:'Dusty is the one animatronic you have to let in. When it reaches a grate, keep that vent door OPEN.',
+  spr:mk(['.....yy.....','....kyyk....','..cccccccc..','.cwwccccwwc.','.cwkccccwkc.','.cccccccccc.','.ccsssssscc.','.cskskskssc.','.cccccccccc.','..zz....zz..','.zzzz..zzzz.','..ss.ss.ss..'])}
 ];
 const CHI=Object.fromEntries(CH.map(c=>[c.id,c]));
 const HOW={sprocket:'Comes down the left side. When he reaches the West Hall, flash the left light and shut the left door. He goes back to the stage.',
@@ -305,7 +309,8 @@ const HOW={sprocket:'Comes down the left side. When he reaches the West Hall, fl
  hattie:'Only moves while nobody watches her. Check the Dining Hall and East Hall often; laughter means she moved.',
  tangles:'Crawls the vents (camera 9) and can switch shafts. Close the vent door it reaches.',
  fizz:'Check the Arcade (camera 4) regularly. If you hear running, shut the left door right away.',
- nibbles:'Harmless, but keep the left door shut while he is at it or he eats 8% of your power.',
+ nibbles:'Keep him OUT. Nibbles never jumpscares you, but when he reaches the left door (check the left light), shut it until he scurries off. If the door is open when he gets there, he chews the cables and you lose 8% power.',
+ dusty:'Let it IN. Dusty is friendly: when it reaches a vent grate (camera 9), leave that vent door open so it can drop into the office. It gives you +6% power and leaves. Closing the vent on it gets you caught.',
  pop:'Go to camera 2 and press W to wind the music box. Never let it run out.',
  clyde:'Doors do not stop him. Hold the left light on him for 1.5 seconds.',
  mimi:'Only moves while your cameras are on. Use cameras in short bursts and check the right light.',
@@ -335,18 +340,18 @@ try{const s=JSON.parse(localStorage.getItem('ggns-save'));if(s){SV.money=Math.ma
 function save(){try{localStorage.setItem('ggns-save',JSON.stringify(SV))}catch(e){}}
 const own=it=>it.perm?SV.up[it.id]:SV.inv[it.id];
 const CLY=()=>SV.up.bulbs?.75:1.5;
-//            spr pen gar hat tan fiz nib pop cly mim sta bub hol ech tix
-const LV=[[3,3,3,0,0,0,0,0,0,0,0,0,0,0,0],
-          [5,5,4,0,4,3,3,0,0,0,0,0,0,0,0],
-          [6,6,5,4,5,4,4,4,4,0,0,0,0,0,0],
-          [7,7,6,5,6,5,5,5,5,5,5,5,0,0,0],
-          [8,8,7,6,7,6,6,6,6,6,6,6,5,5,5],
-          [11,11,10,9,10,9,8,9,9,9,8,9,8,8,8]];
-let custom=CH.map(()=>5);try{const s=JSON.parse(localStorage.getItem('ggns-custom'));if(Array.isArray(s)&&s.length===CH.length)custom=s.map(v=>Math.max(0,Math.min(20,+v||0)))}catch(e){}
+//            spr pen gar hat tan fiz nib pop cly mim sta bub hol ech tix dus
+const LV=[[3,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          [5,5,4,0,4,3,3,0,0,0,0,0,0,0,0,0],
+          [6,6,5,4,5,4,4,4,4,0,0,0,0,0,0,0],
+          [7,7,6,5,6,5,5,5,5,5,5,5,0,0,0,5],
+          [8,8,7,6,7,6,6,6,6,6,6,6,5,5,5,6],
+          [11,11,10,9,10,9,8,9,9,9,8,9,8,8,8,9]];
+let custom=CH.map(()=>5);try{const s=JSON.parse(localStorage.getItem('ggns-custom'));if(Array.isArray(s))custom=CH.map((c,i)=>i<s.length?Math.max(0,Math.min(20,+s[i]||0)):5)}catch(e){}
 const LINES={1:[[1,'Phone: "Hey! Welcome to Gator Gary\'s. Night shift is easy... mostly."'],[8,'"Click a room on the map, or press 1-9, to check its camera."'],[16,'"Doorways are blind spots. Flash the hall light; if someone\'s there, shut the door."'],[24,'"Gary gets out of the Workshop sometimes. Just stare him down on camera and he backs off."'],[33,'"Doors and lights drain power. Run out and, well... don\'t run out."']],
  2:[[2,'"Night two. Something\'s crawling in the vents. Camera 9. Seal whichever grate it comes down."'],[11,'"Fizz gets restless if nobody checks the Arcade, cam 4. If you hear running, shut the left door!"'],[20,'"And Nibbles chews cables. He won\'t hurt you, but keep the left door shut or he eats your power."']],
  3:[[2,'"Hattie\'s awake in the Dining Hall. She only moves when nobody\'s watching. If you hear laughing, she moved."'],[11,'"There\'s a music box in Backstage. Switch to cam 2 and press W to wind it. Never let it run out."'],[20,'"Clyde the crab doesn\'t care about doors. Shine the left light on him until he scuttles off."']],
- 4:[[2,'"Mimi only moves while your cameras are on. Don\'t stare at the screen all night."'],[11,'"If a TV-headed thing shows up on a camera, switch away. Fast."'],[20,'"Bubbles reaches both doors at once. When you see her, close both."']],
+ 4:[[29,'"Oh, and Dusty the vent bot is back. If it comes down a vent, LET IT IN. Don\'t close that vent on it."'],[2,'"Mimi only moves while your cameras are on. Don\'t stare at the screen all night."'],[11,'"If a TV-headed thing shows up on a camera, switch away. Fast."'],[20,'"Bubbles reaches both doors at once. When you see her, close both."']],
  5:[[2,'"If you ever see an empty gold suit in your office, flip the cameras up right away."'],[11,'"Echo never shows on camera. Listen for footsteps and breathing at the doors."'],[20,'"And if Mr. Tix walks in... don\'t touch anything until he leaves."']],
  6:[[2,'"...This shift isn\'t on the schedule. Who let you in?"']]};
 
@@ -518,7 +523,9 @@ const AI={
  },
  vent(c,dt,grace){
   const n=c.node;
+  if(c.visit>0)c.visit-=dt;
   if(n[1]==='d'){c.dt-=dt;if(c.dt>0)return;const k='LMR'.indexOf(n[0]);
+   if(c.friendly){if(S.v[k]){kill(c);return}S.power=Math.min(100,S.power+6);S.saves++;c.visit=2.5;c.node='ve';[784,988,1175].forEach((f,i)=>later(i*90,()=>tone(f,.12,'triangle',.08)));say('Dusty dropped in, tidied up the office and gave you +6% power. Beep boop!');return}
    if(S.v[k]){S.saves++;clang((SHAFT[k]+1-OC[0])/OC[0]);c.node=rand()<.25?'vD':'ve';say(`Something claws at the ${VN[k]} vent grate... then scrambles away.`)}else kill(c);return}
   c.t-=dt;if(c.t>0)return;c.t=c.int*(.8+rand()*.4);
   if(S.time<grace||rand()*20>=c.lv)return;
@@ -623,7 +630,7 @@ function buy(id){const it=SHOP.find(x=>x.id===id);if(!it)return;const o=own(it);
 function shopFrom(){const st=S.state,n=S.night;return st==='note'||st==='dead'?n:st==='win'?(n===7?7:n<6?n+1:0):0}
 function showOv(h,nf){const o=$('ov');o.innerHTML=h;o.hidden=false;if(!nf)o.scrollTop=0;o.querySelectorAll('canvas[data-i]').forEach(k=>k.getContext('2d').drawImage(CH[+k.dataset.i].spr,0,0));o.querySelectorAll('canvas[data-s]').forEach(k=>{const it=SHOP.find(x=>x.id===k.dataset.s);if(it)k.getContext('2d').drawImage(it.spr,0,0)});const b=o.querySelector('button');if(b&&!nf)b.focus({preventScroll:true})}
 function title(){S.state='title';updBtns();
- showOv(`<div class="panel"><h2>Some Nights in the Office<span>A night shift at Gator Gary's</span></h2><p>Fifteen animatronics. Watch the cameras, light the halls, seal the vents, and make it to 6 AM without running out of power.</p><div class="row"><button class="big" data-go="new">Start Night 1</button>${best>1?`<button class="big" data-go="cont">Continue Night ${best}</button>`:''}${best>=6?'<button data-go="custom">Custom night</button>':''}<button data-go="shop">Shop ($${SV.money})</button><button data-go="vs">Versus (online)</button></div><p class="small">A/D doors · Q/E lights · Z/X/C vents · W wind · Space cameras · 1–9 rooms</p></div>`)}
+ showOv(`<div class="panel"><h2>Some Nights in the Office<span>A night shift at Gator Gary's</span></h2><p>Sixteen animatronics. Watch the cameras, light the halls, seal the vents, and make it to 6 AM without running out of power.</p><div class="row"><button class="big" data-go="new">Start Night 1</button>${best>1?`<button class="big" data-go="cont">Continue Night ${best}</button>`:''}${best>=6?'<button data-go="custom">Custom night</button>':''}<button data-go="shop">Shop ($${SV.money})</button><button data-go="vs">Versus (online)</button></div><p class="small">A/D doors · Q/E lights · Z/X/C vents · W wind · Space cameras · 1–9 rooms</p></div>`)}
 function customPanel(){S.state='title';updBtns();
  showOv(`<div class="panel" style="max-width:none"><h2>Custom night<span>Set each animatronic from 0 to 20</span></h2><div class="cn">${CH.map((c,i)=>`<label><canvas width="12" height="12" data-i="${i}"></canvas><span>${c.n}</span><input type="range" min="0" max="20" value="${custom[i]}" data-k="${i}" aria-label="${c.n} difficulty"><b id="cv${i}">${custom[i]}</b></label>`).join('')}</div><div class="row"><button data-go="p0">All 0</button><button data-go="p5">All 5</button><button data-go="p10">All 10</button><button data-go="p20">All 20</button></div><div class="row"><button class="big" data-go="cstart">Start custom night</button><button data-go="title">Back</button></div></div>`)}
 function saveCustom(){try{localStorage.setItem('ggns-custom',JSON.stringify(custom))}catch(e){}}
@@ -721,7 +728,7 @@ function render(now){
  ['ll','lr'].forEach(k=>{if(S[k]&&!out){cx.fillStyle='rgba(255,230,140,.1)';cx.fillRect(...LIGHT[k].map(t))}});
  const cr=camRoom(),cam=S.mon&&!out,jit=()=>S.mon&&rand()<.1?1:0;
  CH.forEach((c,k)=>{if(!c.lv)return;
-  if(c.kind==='vent'){if(cam&&cr==='vents')sprite(c,VP[c.node],jit());return}
+  if(c.kind==='vent'){if(cam&&cr==='vents')sprite(c,[VP[c.node][0]+(c.off||0),VP[c.node][1]],jit());if(c.visit>0&&!out)sprite(c,[14.6,28.3]);return}
   if(c.kind==='run'){if(cam&&cr==='arcade'&&!c.run){sprite(c,c.home);meter(c.home,c.m/100,c.m>66?'#ff3b3b':'#ff9a2e')}return}
   if(c.kind==='box'){if(cam&&cr==='backstage'){if(!c.out&&c.m<50)sprite(c,[c.home[0],c.home[1]-.6*(1-c.m/50)]);meter(c.home,c.m/100,c.m>50?'#7cff6b':c.m>25?'#ffd84a':'#ff3b3b')}return}
   if(c.kind==='stan'){if(c.room&&cam&&cr===c.room){const [x,y,w,h]=camRects(c.room)[0];sprite(c,[x+w/2,y+h/2+.4],rand()*4-2);meter([x+w/2,y+h/2+.4],c.seen/1.5,'#ff3b3b')}return}
@@ -986,7 +993,7 @@ function renderAnim(now){
  (S.coins||[]).forEach(o=>drawCoin(o,now));
  if(S.mon&&!S.out){const rs=camRects(camRoom());cx.strokeStyle='#7cff6b';cx.lineWidth=2;cx.setLineDash([5,4]);rs.forEach(([x,y,w,h])=>cx.strokeRect(t(x)+1,t(y)+1,t(w)-2,t(h)-2));cx.setLineDash([]);const [lx,ly]=rs[0].map(t);label('GUARD CAM',lx+2,ly+2)}
  CH.forEach((c,k)=>{if(!c.lv)return;let p=null;
-  if(c.kind==='vent')p=VP[c.node];else if(c.kind==='run')p=c.run?[6,26]:c.home;else if(c.kind==='box')p=c.home;
+  if(c.kind==='vent')p=[VP[c.node][0]+(c.off||0),VP[c.node][1]];else if(c.kind==='run')p=c.run?[6,26]:c.home;else if(c.kind==='box')p=c.home;
   else if(c.kind==='stan'){if(c.room){const [x,y,w,h]=camRects(c.room)[0];p=[x+w/2,y+h/2]}}
   else if(c.kind==='hollow'||c.kind==='tix')p=c.on?c.spot:null;else p=spot(c,k);
   if(!p)return;sprite(c,p);

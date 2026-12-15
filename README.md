@@ -27,7 +27,7 @@ Time runs in real seconds: each in-game hour lasts **50 seconds**, so a full nig
 
 The office sits at the bottom. Rooms run down both sides to the left and right doors, and a vent maze connects the Show Stage (and the Party Room) to three grates above the office desk.
 
-## The band (15 animatronics)
+## The band (16 animatronics)
 
 | Name | From | How it works |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ The office sits at the bottom. Rooms run down both sides to the left and right d
 | Hattie Hippo (pink) | Night 3 | Dining Hall → right door. Only moves while unwatched; laughs when she moves. |
 | Tangles (grey) | Night 2 | Crawls the vents and can switch shafts. Seal the vent door it reaches. |
 | Fizz (orange cat) | Night 2 | Hides in the Arcade booth. If camera 4 is ignored, she sprints to the left door. |
-| Nibbles (rat) | Night 2 | Never attacks, but eats 8% power if the left door is open when he arrives. |
+| Nibbles (rat) | Night 2 | **Keep him out.** He never jumpscares you, but shut the left door while he's at it: if it's open when he arrives he chews cables and you lose 8% power. |
 | Pop (jack-in-the-box) | Night 3 | Wind the Backstage music box on camera 2. If it runs out, nothing stops him. |
 | Clyde Crab | Night 3 | Ignores doors. Hold the left light on him for 1.5 seconds to scare him off. |
 | Mimi the Mime | Night 4 | Only moves while your cameras are on. Heads for the right door. |
@@ -46,6 +46,7 @@ The office sits at the bottom. Rooms run down both sides to the left and right d
 | Hollow (empty gold suit) | Night 5 | May appear in the office when you put cameras down. Turn them back on fast. |
 | Echo | Night 5 | Invisible on cameras and lights. Listen for footsteps and breathing at a door. |
 | Mr. Tix | Night 5 | Walks into the office after 2 AM. Don't press anything until he leaves. |
+| Dusty (vent bot) | Night 4 | **Let it in.** Friendly vent-cleaner: when it reaches a grate, keep that vent door open so it drops into the office (+6% power). Closing the vent on it gets you caught. |
 
 ## Notes, pay and the shop
 
