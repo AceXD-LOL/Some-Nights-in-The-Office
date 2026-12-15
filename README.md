@@ -107,7 +107,7 @@ Five nights of rising difficulty, then Night 6.
 
 ## Night 6: Real Gary
 
-On Night 6 a smooth, detailed "Real Gary" (not pixel art) crawls out of the game and onto the web page from the left, right or bottom edge, growing as his threat bar fills. Click him over and over to push him back (each click -7%), and fire the round **flash camera** button (or press **F**) for a big knock-back and a short stun (8-second cooldown). If the bar fills, he gets you. Mr. Tix never walks in during a Real Gary attack.
+On Night 6 a smooth, detailed "Real Gary" (not pixel art) crawls up from the bottom of the web page, claws reaching one after the other and body lurching with each step, rising higher as his threat bar fills. He bellows, hisses and scrapes his claws like a real alligator, louder the closer he gets. Click him over and over to push him back (each click -7%), and fire the round **flash camera** button (or press **F**) for a big knock-back and a short stun (8-second cooldown). If the bar fills, he gets you. Mr. Tix never walks in during a Real Gary attack.
 
 ## Custom Night and challenges
 

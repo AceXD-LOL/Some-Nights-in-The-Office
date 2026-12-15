@@ -147,12 +147,13 @@ button.tiny{font-size:9px;padding:8px 12px;min-height:36px;background:#2a1f3d;co
 .prof.legend .ptitle{color:var(--y)}
 @keyframes rb{to{background-position:0 0,300% 0}}
 /* real gary */
-#realGary{position:fixed;z-index:50;width:min(62vmin,560px);aspect-ratio:420/430;cursor:crosshair;transition:transform .25s ease-out;touch-action:manipulation;filter:drop-shadow(0 20px 30px rgba(0,0,0,.8))}
+#realGary{position:fixed;z-index:50;bottom:0;left:50%;width:min(48vmin,460px);aspect-ratio:420/640;cursor:crosshair;transform-origin:center bottom;transition:transform .35s ease-out,left .35s;touch-action:manipulation;filter:drop-shadow(0 20px 30px rgba(0,0,0,.8))}
 #realGary[hidden]{display:none}
-#realGary[data-side=left]{left:0;top:18vh;transform-origin:left center}
-#realGary[data-side=right]{right:0;top:18vh;transform-origin:right center}
-#realGary[data-side=bottom]{left:50%;bottom:0;transform-origin:center bottom}
-#realGary .rgsvg{width:100%;height:100%;display:block}
+#realGary .rgsvg{width:100%;height:100%;display:block;overflow:visible}
+.rglurch{width:100%;height:100%;transform-origin:50% 100%;animation:lurch .9s ease-in-out infinite}
+@keyframes lurch{0%,100%{transform:translateY(0) rotate(-2.5deg)}25%{transform:translateY(-3%) rotate(0deg)}50%{transform:translateY(0) rotate(2.5deg)}75%{transform:translateY(-3%) rotate(0deg)}}
+.rgArmL,.rgArmR{transform-box:fill-box;transform-origin:50% 100%;animation:reach .9s ease-in-out infinite}.rgArmR{animation-delay:-.45s}
+@keyframes reach{0%,100%{transform:translateY(0) rotate(0deg)}35%{transform:translateY(-12%) rotate(-5deg)}60%{transform:translateY(-14%) rotate(3deg)}}
 #realGary .rgbar{position:absolute;left:18%;right:18%;top:-4%;height:14px;background:#0a0710;border:2px solid #000}
 #rgThreat{display:block;height:100%;width:30%;background:linear-gradient(90deg,#ffd84a,#ff3b3b)}
 #realGary.hit .rgsvg{animation:rgHit .14s}
@@ -162,7 +163,7 @@ button.tiny{font-size:9px;padding:8px 12px;min-height:36px;background:#2a1f3d;co
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:60;transition:opacity .7s}#flash.on{opacity:1;transition:none}
 .rgthumb{width:56px;height:57px;flex:none}.rgthumb .rgsvg{width:100%;height:100%}
 #scReal{width:min(82%,72vh);animation:shake .06s infinite}#scReal[hidden]{display:none}#scReal .rgsvg{width:100%;height:auto;display:block}
-@media(prefers-reduced-motion:reduce){#realGary,#scReal,.prof.legend{animation:none;transition:none}}
+@media(prefers-reduced-motion:reduce){#realGary,#scReal,.prof.legend,.rglurch,.rgArmL,.rgArmR{animation:none;transition:none}}
 button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .side.anim .ctrl,.side.anim .cams,.side.anim .lbl{display:none}
 .apanel{display:flex;flex-direction:column;gap:8px;background:#0a0710;border:2px solid #3b2b52;border-radius:6px;padding:12px}
@@ -300,7 +301,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
  <filter id="rgTex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .05  0 0 0 0 .12  0 0 0 0 .03  0 0 0 .7 0"/></filter>
  <clipPath id="rgClip"><path d="M58 205 C46 118 112 44 210 40 C308 44 374 118 362 205 C358 245 334 268 304 276 L116 276 C86 268 62 245 58 205Z"/></clipPath>
 </defs></svg>
-<div id="realGary" hidden data-side="left" role="button" aria-label="Real Gary: click repeatedly to push him back"><div class="rgbar"><i id="rgThreat"></i></div></div>
+<div id="realGary" hidden role="button" aria-label="Real Gary: click repeatedly to push him back"><div class="rgbar"><i id="rgThreat"></i></div></div>
 <button id="flashCam" hidden aria-label="Flash camera (F)"><span><svg viewBox="0 0 46 34" aria-hidden="true"><rect x="2" y="8" width="42" height="24" rx="4" fill="#1a1226"/><rect x="14" y="3" width="16" height="7" rx="2" fill="#1a1226"/><circle cx="23" cy="20" r="9" fill="#ffd84a"/><circle cx="23" cy="20" r="5" fill="#1a1226"/><rect x="34" y="11" width="6" height="4" fill="#fff"/></svg>Flash F</span></button>
 <div id="flash" aria-hidden="true"></div>
 <script>
@@ -584,6 +585,15 @@ function bang(p){[0,170,340].forEach(ms=>later(ms,()=>{noise(.18,.55,p,180);tone
 function clang(p){[0,120,240,360].forEach(ms=>later(ms,()=>{noise(.12,.45,p,3200);tone(520+rand()*200,.12,'triangle',.08,p)}))}
 function breath(p){noise(.9,.13,p,450);later(1000,()=>noise(.7,.09,p,380))}
 function hiss(p){noise(.5,.3,p,5200)}
+function gatorBellow(v=.25,pan=0,d=1.6){if(!ac)return;const n=ac.currentTime,o=ac.createOscillator(),o2=ac.createOscillator(),lf=ac.createBiquadFilter(),am=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain(),g=ac.createGain();
+ o.type='sawtooth';o.frequency.setValueAtTime(48,n);o.frequency.linearRampToValueAtTime(37,n+d);o2.type='square';o2.frequency.setValueAtTime(97,n);o2.frequency.linearRampToValueAtTime(74,n+d);
+ lf.type='lowpass';lf.frequency.value=380;lfo.frequency.value=16+rand()*4;lg.gain.value=.5;am.gain.value=.5;lfo.connect(lg);lg.connect(am.gain);
+ g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+.3);g.gain.setValueAtTime(v,n+Math.max(.35,d-.45));g.gain.exponentialRampToValueAtTime(.0001,n+d);
+ o.connect(lf);o2.connect(lf);lf.connect(am);am.connect(g);route(g,pan);[o,o2,lfo].forEach(x=>{x.start(n);x.stop(n+d+.05)})}
+function gatorHiss(v=.2,pan=0,d=1.2){if(!ac)return;if(!nbuf)noise(.01,.0001);const n=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),h=ac.createBiquadFilter(),g=ac.createGain();
+ s.buffer=nbuf;s.loop=true;f.type='bandpass';f.frequency.setValueAtTime(2600,n);f.frequency.linearRampToValueAtTime(3600,n+d);f.Q.value=.6;h.type='highpass';h.frequency.value=900;
+ g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+d*.3);g.gain.exponentialRampToValueAtTime(.0001,n+d);s.connect(f);f.connect(h);h.connect(g);route(g,pan);s.start(n);s.stop(n+d+.05)}
+function scrape(v,pan){noise(.08,v,pan,3600+rand()*2400);later(70,()=>noise(.05,v*.6,pan,5600))}
 function screech(){[0,1,2,3].forEach(i=>tone(380+i*137,1.3,'sawtooth',.11,0,900));noise(1.3,.5,0,2500)}
 function chime(){[523,659,784,1047,784,1047].forEach((f,i)=>later(i*220,()=>tone(f,.5,'triangle',.18)));later(1400,()=>noise(1,.12,0,2200))}
 const MB=[659,587,523,587,659,659,659,0,587,587,587,0,659,784,784];
@@ -755,7 +765,7 @@ function kill(c,byOut=0){
  S.state='scare';S.byOut=byOut;humOff();rgReset();
  $('sc').hidden=!!c.real;$('scReal').hidden=!c.real;if(c.real)$('scReal').innerHTML=rgSVG();
  const g=$('sc').getContext('2d');g.clearRect(0,0,12,12);g.drawImage(c.spr,0,0);
- $('scare').classList.add('show');screech();
+ $('scare').classList.add('show');screech();if(c.real)gatorBellow(.4,0,1.6);
  later(1500,()=>{$('scare').classList.remove('show');if(S.vs){S.catches.push([c.id,(VS.meta.ctrl||{})[c.id]||'']);
    if(S.lives>1){S.lives--;repel(c);if(byOut){S.out=0;S.power=25;S.outT=0}S.safe=4;S.state='play';humOn();VS.sref.set(vsSnap()).catch(()=>{});say(`${c.n} caught you! ${S.lives} ${S.lives===1?'life':'lives'} left. 4 seconds of safety.`);return}
    S.lives=0;vsEnd('anim',c,byOut?'power':'');return}S.state='dead';
@@ -1176,19 +1186,25 @@ function renderAnim(now){
 drawBase();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawBase);
 /* ---------- real gary (night 6 + some challenges) ---------- */
-const RG={on:0,t:40,th:0,cd:0,stun:0,side:'left',growl:0};
+const RG={on:0,t:40,th:0,cd:0,stun:0,x:50,step:0,voice:0};
 const REAL={id:'realgary',n:'Real Gary',kind:'real',real:1,get spr(){return CHI.gary.spr},
  tip:'When Real Gary crawls onto the page, click him over and over and fire the flash camera (F) before he fills your screen.',
  how:'He crawled out of the game. When he appears on the page, click him over and over and press the flash camera (F) to drive him back before he fills your screen.'};
-function rgSVG(){
+function rgSVG(crawl){
  const yc=x=>300+20*(1-Math.min(1,((x-210)/125)**2)),yb=x=>358+26*(1-Math.min(1,((x-210)/120)**2)),f=v=>v.toFixed(1);
  let up='',lo='';
  for(let x=92;x<322;x+=18){const m=x+9,h=24+((x*7)%10);up+=`<path d="M${x} ${f(yc(x))} Q${m-2} ${f(yc(m)+h*.6)} ${m} ${f(yc(m)+h)} Q${m+2} ${f(yc(m)+h*.5)} ${x+18} ${f(yc(x+18))}Z"/>`}
  for(let x=100;x<316;x+=20){const m=x+10,h=18+((x*5)%9);lo+=`<path d="M${x} ${f(yb(x))} Q${m-2} ${f(yb(m)-h*.6)} ${m} ${f(yb(m)-h)} Q${m+2} ${f(yb(m)-h*.5)} ${x+20} ${f(yb(x+20))}Z"/>`}
  const head='M58 205 C46 118 112 44 210 40 C308 44 374 118 362 205 C358 245 334 268 304 276 L116 276 C86 268 62 245 58 205Z';
  const eye=cx=>`<circle cx="${cx}" cy="130" r="74" fill="url(#rgGlow)"/><ellipse cx="${cx}" cy="132" rx="48" ry="42" fill="#183610"/><ellipse cx="${cx}" cy="134" rx="35" ry="29" fill="url(#rgEye)"/><ellipse cx="${cx}" cy="134" rx="5.5" ry="25" fill="#050000"/><ellipse cx="${cx-13}" cy="121" rx="9" ry="6" fill="#fff" opacity=".85"/><ellipse cx="${cx+14}" cy="146" rx="3" ry="2" fill="#fff" opacity=".5"/><path d="M${cx-49} 128 Q${cx} 90 ${cx+49} 128 Q${cx} 108 ${cx-49} 128Z" fill="#2c5a1c"/>`;
- return `<svg viewBox="0 0 420 430" class="rgsvg" aria-hidden="true" focusable="false">
- <ellipse cx="210" cy="414" rx="160" ry="14" fill="#000" opacity=".5"/>
+ const arm=`<path d="M-8 640 C-2 540 14 430 34 352 L96 364 C82 450 74 545 86 640Z" fill="url(#rgSkin)"/><path d="M-8 640 C-2 540 14 430 34 352 L96 364 C82 450 74 545 86 640Z" fill="url(#rgScale)"/>
+  <ellipse cx="64" cy="352" rx="36" ry="21" fill="#3f7a2c"/><ellipse cx="64" cy="348" rx="29" ry="12" fill="#5f9c3e" opacity=".6"/>
+  <g fill="url(#rgTooth)" stroke="#5a4a20" stroke-width="1">${[0,1,2,3].map(i=>{const bx=36+i*18,by=342-(i%3?4:0);return`<path d="M${bx} ${by} Q${bx-8} ${by-24} ${bx-2+i*2} ${by-44} Q${bx+6} ${by-22} ${bx+11} ${by+2}Z"/>`}).join('')}</g>`;
+ const body=crawl?`<path d="M96 372 C78 460 58 560 46 640 L374 640 C362 560 342 460 324 372Z" fill="url(#rgJaw)"/><path d="M96 372 C78 460 58 560 46 640 L374 640 C362 560 342 460 324 372Z" fill="url(#rgScale)"/>
+  ${[0,1,2,3,4,5,6].map(i=>{const y=432+i*30,w=120+i*12;return`<rect x="${210-w/2}" y="${y}" width="${w}" height="22" rx="10" fill="#b7c47e" opacity="${(.55-i*.04).toFixed(2)}"/>`}).join('')}`:'';
+ const arms=crawl?`<g class="rgArmL">${arm}</g><g class="rgArmR"><g transform="translate(420,0) scale(-1,1)">${arm}</g></g>`:'';
+ return `<svg viewBox="0 0 420 ${crawl?640:430}" class="rgsvg" aria-hidden="true" focusable="false">
+ ${crawl?body:'<ellipse cx="210" cy="414" rx="160" ry="14" fill="#000" opacity=".5"/>'}
  <path d="M88 352 C150 404 270 404 332 352 L326 398 C270 432 150 432 94 398Z" fill="url(#rgJaw)"/>
  <path d="M78 298 C140 334 280 334 342 298 L334 362 C272 400 148 400 86 362Z" fill="url(#rgMouth)"/>
  <ellipse cx="210" cy="374" rx="80" ry="18" fill="#7a1c25" opacity=".85"/><path d="M190 372 Q210 384 230 372" stroke="#4a0a12" stroke-width="3" fill="none"/>
@@ -1205,21 +1221,25 @@ function rgSVG(){
  <path d="M298 166 L320 156 L330 178 L348 184 L342 210 L318 216 L302 198Z" fill="url(#rgMetal)" stroke="#081204" stroke-width="3" stroke-linejoin="round"/>
  <circle cx="322" cy="188" r="5" fill="#2a2e36"/><circle cx="321" cy="187" r="1.6" fill="#e3e7ec"/>
  <path d="M312 200 C304 222 318 232 308 252" stroke="#e0393e" stroke-width="2.5" fill="none"/><path d="M324 204 C332 224 320 234 330 252" stroke="#ffd84a" stroke-width="2.5" fill="none"/>
+ ${arms}
  <path d="M150 330 C153 350 147 366 151 384" stroke="#cfe8ff" stroke-width="3" opacity=".45" fill="none"/><path d="M268 334 C266 350 271 360 268 372" stroke="#cfe8ff" stroke-width="2.5" opacity=".35" fill="none"/>
  </svg>`}
 function rgReset(){RG.on=0;RG.cd=0;const el=$('realGary');if(el)el.hidden=true}
-function rgPos(){const el=$('realGary'),k=Math.max(0,Math.min(1,RG.th/100)),sc=(.55+k*.75).toFixed(3);
- el.style.transform=RG.side==='left'?`translateX(${(-72+k*70).toFixed(1)}%) scale(${sc}) rotate(9deg)`:RG.side==='right'?`translateX(${(72-k*70).toFixed(1)}%) scale(${sc}) rotate(-9deg)`:`translate(-50%,${(70-k*62).toFixed(1)}%) scale(${sc})`;
+function rgPos(){const el=$('realGary'),k=Math.max(0,Math.min(1,RG.th/100));el.style.left=RG.x+'%';
+ el.style.transform=`translate(-50%,${(92-k*70).toFixed(1)}%) scale(${(.9+k*.18).toFixed(3)})`;
  $('rgThreat').style.width=(k*100).toFixed(0)+'%'}
-function rgStart(){RG.on=1;RG.th=30;RG.stun=0;RG.growl=0;RG.side=['left','right','bottom'][rand()*3|0];const el=$('realGary');
- if(!el.querySelector('.rgsvg'))el.insertAdjacentHTML('beforeend',rgSVG());el.dataset.side=RG.side;el.hidden=false;rgPos();
- const p=RG.side==='left'?-.8:RG.side==='right'?.8:0;tone(70,1.3,'sawtooth',.2,p,-30);noise(.9,.35,p,260);
- say('REAL GARY is crawling out of the game! Click him over and over, and flash the camera (F)!')}
-function rgEnd(won){RG.on=0;RG.t=40+rand()*30;$('realGary').hidden=true;if(won){S.saves++;tone(200,.4,'square',.1,0,-150);say('Real Gary slinks back into the screen... for now.')}}
+const rgPan=()=>(RG.x-50)/40;
+function rgStart(){RG.on=1;RG.th=30;RG.stun=0;RG.step=0;RG.voice=2.5;RG.x=[22,50,78][rand()*3|0];const el=$('realGary');
+ if(!el.querySelector('.rglurch'))el.insertAdjacentHTML('beforeend',`<div class="rglurch">${rgSVG(1)}</div>`);el.hidden=false;rgPos();
+ const p=rgPan();gatorBellow(.3,p,2.2);later(500,()=>gatorHiss(.22,p,1.4));
+ say('REAL GARY is crawling up out of the game! Click him over and over, and flash the camera (F)!')}
+function rgEnd(won){RG.on=0;RG.t=40+rand()*30;$('realGary').hidden=true;if(won){S.saves++;gatorHiss(.16,rgPan(),.9);say('Real Gary slinks back into the screen... for now.')}}
 function rgTick(dt){RG.cd=Math.max(0,RG.cd-dt);
  if(!RG.on){if(!S.out&&!CHI.tix.on){RG.t-=dt;if(RG.t<=0)rgStart()}return}
  if(RG.stun>0)RG.stun-=dt;else RG.th+=dt*(S.night===7?14:12);
- RG.growl-=dt;if(RG.growl<=0){RG.growl=1.3;tone(52+rand()*18,.5,'sawtooth',.05+RG.th/1600)}
+ const p=rgPan(),loud=Math.min(1,RG.th/100);
+ RG.step-=dt;if(RG.step<=0){RG.step=.45;scrape(.05+loud*.12,p)}
+ RG.voice-=dt;if(RG.voice<=0){RG.voice=2+rand()*1.8;if(rand()<.55)gatorBellow(.12+loud*.22,p,1.6+rand()*.8);else gatorHiss(.1+loud*.18,p,1.1+rand()*.5)}
  if(RG.th>=100){rgEnd(0);kill(REAL);return}if(RG.th<=0){rgEnd(1);return}rgPos()}
 function rgHit(e){if(S.state!=='play'||!RG.on)return;e.preventDefault();initAudio();RG.th-=7;const el=$('realGary');el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');noise(.07,.25,0,700);tone(120+rand()*60,.08,'square',.06);if(RG.th<=0)rgEnd(1);else rgPos()}
 function flashCam(){if(S.state!=='play'||!S.realGary||RG.cd>0)return;initAudio();RG.cd=8;const fl=$('flash');fl.classList.add('on');setTimeout(()=>fl.classList.remove('on'),60);
