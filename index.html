@@ -22,6 +22,16 @@ body{margin:0;background:radial-gradient(1100px 600px at 50% -10%,#3a1f52 0,tran
 .marq h1{font:clamp(16px,2.8vw,28px)/1.2 "Press Start 2P",monospace;margin:0;color:var(--g);text-shadow:3px 3px 0 var(--edge),0 0 14px #7cff6b88}
 .marq h1 small{color:var(--y);font-size:.5em;display:block;margin-top:8px;text-shadow:2px 2px 0 var(--edge)}
 .marq p{margin:0;color:#bfe9b8;max-width:36ch}
+.prof{display:flex;align-items:center;gap:14px;background:#0b2010;border:3px solid var(--edge);border-radius:10px;padding:8px 14px;color:var(--ink);box-shadow:0 4px 0 var(--edge)}
+.prof:hover{background:#123419}
+.pav{display:flex;flex-direction:column;align-items:center;gap:5px}
+.pav canvas{width:48px;height:48px;image-rendering:pixelated;background:#0a0710;border:2px solid var(--g);border-radius:6px}
+.pav b{font:9px/1.2 "Press Start 2P",monospace;max-width:13ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pmoney{display:flex;flex-direction:column;align-items:flex-start;gap:4px;font:15px/1.2 "Press Start 2P",monospace;color:var(--y)}.pmoney small{font-size:8px;color:var(--mut)}
+.avs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:8px 0}
+.avs button{padding:6px;display:grid;place-items:center}.avs canvas{width:40px;height:40px;image-rendering:pixelated}
+.avs button.on{background:var(--g);box-shadow:0 0 0 3px var(--y),0 4px 0 var(--edge)}
+.lav{width:22px;height:22px;image-rendering:pixelated;vertical-align:middle;margin-right:6px}
 .checker{height:12px;background:repeating-conic-gradient(#efe6d2 0 25%,#1a1226 0 50%) 0 0/12px 12px;border-inline:4px solid var(--edge)}
 .deck{background:linear-gradient(90deg,#2b1d3d,#22182f 8%,#22182f 92%,#2b1d3d);border:4px solid var(--edge);border-top:0;border-radius:0 0 10px 10px;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
 .side{display:flex;flex-direction:column;gap:10px}
@@ -132,6 +142,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
   <header class="marq">
     <h1>Some Nights in the Office<small>A night shift at Gator Gary's</small></h1>
     <p>Sixteen animatronics, One nightguard</p>
+    <button class="prof" id="prof" aria-label="Your profile: change name or avatar"><span class="pav"><canvas id="pAv" width="12" height="12"></canvas><b id="pName">Guest</b></span><span class="pmoney"><small>Wallet</small><span id="pMoney">$0</span></span></button>
   </header>
   <div class="checker"></div>
   <main class="deck">
@@ -647,6 +658,7 @@ $('ov').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g
  if(v==='new')startNight(1);else if(v==='cont')startNight(best);else if(v==='next')startNight(S.night+1);else if(v==='retry')startNight(S.night);
  else if(v==='custom')customPanel();else if(v==='cstart')startNight(7);
  else if(v==='clockin')clockIn();else if(v==='shop')shop(shopFrom());
+ else if(v==='pf-save')pfSave();else if(v==='pf-cancel')pfBack();else if(v.startsWith('av-')&&CHI[v.slice(3)]){PF.sel=v.slice(3);document.querySelectorAll('.avs button').forEach(b=>b.classList.toggle('on',b.dataset.go===v))}
  else if(v==='cheat')cheatMenu();else if(v.startsWith('cheat-n-')){S.cheat=1;startNight(+v.slice(8))}else if(v==='cheat-custom'){S.cheat=1;customPanel()}
  else if(v==='cheat-inf'){CHEAT.inf^=1;cheatMenu()}else if(v==='cheat-god'){CHEAT.god^=1;cheatMenu()}
  else if(v==='vs')vsMenu();else if(v==='vs-create')vsCreate();else if(v==='vs-join')vsJoin();else if(v==='vs-leave')vsLeave();else if(v==='vs-start')vsStart();else if(v==='vs-rematch')vsRematch();
@@ -660,7 +672,8 @@ $('cams').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-c="${n}" aria-label
 $('cams').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)setCam(+b.dataset.c)});
 document.querySelectorAll('.ctrl').forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a)}));
 addEventListener('keydown',e=>{
- if(e.key==='Enter'&&e.target&&e.target.id==='vsCode'){vsJoin();return}
+ if(e.key==='Enter'&&e.target&&e.target.id==='vsCode'){e.preventDefault();vsJoin();return}
+ if(e.key==='Enter'&&e.target&&e.target.id==='pfName'){e.preventDefault();pfSave();return}
  if(!$('ov').hidden&&e.target.closest&&e.target.closest('#ov'))return;
  if(S.vs===2&&S.state==='watch'){const K={w:'W',arrowup:'W',s:'S',arrowdown:'S',' ':'Space',a:'A',arrowleft:'A',d:'D',arrowright:'D','1':'1','2':'2','3':'3'}[e.key.toLowerCase()];if(K){e.preventDefault();animSend((VS.ops||[]).find(o=>o.key===K&&o.en))}return}
  const k=e.key.toLowerCase(),m={a:'dl',d:'dr',q:'ll',e:'lr',' ':'mon',s:'mon',z:'v0',x:'v1',c:'v2',w:'wind'};
@@ -686,11 +699,11 @@ function hud(){
  const p=Math.ceil(S.power),u=calm()||S.out?0:usage(),pop=CHI.pop,showPop=!calm()&&pop.lv>0;
  const v=S.out?'NO POWER':S.lock>0?`CAMERAS REBOOTING ${Math.ceil(S.lock)}s`:S.mon?`CAM ${S.cam} · ${NAME(camRoom())}`:'Cams off';
  const el=Math.min(S.time,S.hour*6),hs=Math.ceil(S.hour-(el%S.hour))||S.hour,left=Math.ceil(S.hour*6-el),pm=Math.ceil(pop.m||0);
- const key=[S.night,S.cheat,clock(),p,u,v,hs,left,showPop,pm,pop.out,S.vs,S.lives,S.state].join('|');if(key===hudKey)return;hudKey=key;
+ const key=[SV.money,S.night,S.cheat,clock(),p,u,v,hs,left,showPop,pm,pop.out,S.vs,S.lives,S.state].join('|');if(key===hudKey)return;hudKey=key;
  $('hn').textContent=nightName(S.night);$('hc').textContent=clock();$('hp').textContent=p+'%';
  $('hb').style.width=Math.min(100,p)+'%';$('hb').style.background=p>40?'var(--g)':p>15?'var(--y)':'var(--r)';
  const cls=u>=6?'u x':u>=4?'u h':'u';$('hu').innerHTML=[0,1,2,3,4,5,6,7,8].map(i=>`<span class="${i<u?cls:''}"></span>`).join('');
- $('hv').textContent=v;
+ $('hv').textContent=v;$('pMoney').textContent='$'+SV.money;
  $('hs').textContent=Math.floor(S.time/S.hour)>=5?left+'s to 6 AM':hs+'s';$('hh').style.width=(100*(1-(el%S.hour)/S.hour))+'%';$('hl').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
  $('hud').classList.toggle('vs',!!S.vs&&S.state!=='title');$('hlv').textContent='♥'.repeat(S.lives|0)+'♡'.repeat(Math.max(0,3-(S.lives|0)));
  $('hud').classList.toggle('pop',showPop);$('hm').textContent=pop.out?'EMPTY':pm+'%';$('hmb').style.width=pm+'%';$('hmb').style.background=pm>50?'var(--g)':pm>25?'var(--y)':'var(--r)';$('hmw').classList.toggle('low',pm<=25);
@@ -803,7 +816,7 @@ function fbInit(){
  return FB.ready}
 const TS=()=>firebase.database.ServerValue.TIMESTAMP;
 function myName(){try{return localStorage.getItem('ggns-name')||''}catch(e){return''}}
-function readName(){const el=$('vsName');const n=((el&&el.value)||'').trim().slice(0,12)||('Player'+(Math.random()*90+10|0));try{localStorage.setItem('ggns-name',n)}catch(e){}return n}
+function readName(){const el=$('vsName');const n=((el&&el.value)||'').trim().slice(0,12)||('Player'+(Math.random()*90+10|0));try{localStorage.setItem('ggns-name',n)}catch(e){}PF.name=n;pfRender();return n}
 function vsMsg(m){const el=$('vsMsg');if(el)el.textContent=m}
 const connErr=e=>e&&e.message==='offline'?'Could not reach the game server. If you are playing inside claude.ai, open the GitHub Pages version of the game instead.':e&&e.message==='script'?'Could not load the multiplayer library. Check your internet connection.':'Could not connect ('+((e&&(e.code||e.message))||'unknown error')+').';
 const dbErr=e=>/permission/i.test((e&&(e.code||e.message))||'')?'The database refused the request. Check the Realtime Database rules (see README).':'Something went wrong: '+((e&&e.message)||e);
@@ -825,7 +838,7 @@ async function vsJoin(){const name=readName(),code=((($('vsCode')||{}).value)||'
   await vsEnter(code,name)}catch(e){vsMsg(dbErr(e))}}
 async function vsEnter(code,name){
  VS.code=code;VS.rref=FB.db.ref('rooms/'+code);VS.meta={};VS.players={};
- VS.pref=VS.rref.child('players/'+FB.uid);await VS.pref.set({name,role:'',t:TS()});VS.pref.onDisconnect().remove();
+ VS.pref=VS.rref.child('players/'+FB.uid);await VS.pref.set({name,role:'',av:PF.av,t:TS()});VS.pref.onDisconnect().remove();
  VS.mref=VS.rref.child('meta');VS.psref=VS.rref.child('players');
  VS.mref.on('value',s=>{VS.meta=s.val()||{};onMeta()},e=>vsLeave(dbErr(e)));
  VS.psref.on('value',s=>{VS.players=s.val()||{};if(VS.meta.status==='lobby'&&!S.vs)lobby()});
@@ -847,7 +860,7 @@ function lobby(){
  if(!VS.code)return;S.state='title';updBtns();
  const m=VS.meta,ps=VS.players,me=ps[FB.uid]||{},host=m.host===FB.uid,why=lobbyCheck(),taken={};
  for(const u in ps)if(u!==FB.uid&&ps[u].role)taken[ps[u].role]=1;
- const list=Object.entries(ps).sort((a,b)=>(a[1].t||0)-(b[1].t||0)).map(([u,p])=>`<li><b>${esc(p.name)}</b>${u===FB.uid?' (you)':''}${u===m.host?' · host':''} — ${esc(roleName(p.role))}${(m.score||{})[u]?` · ${(m.score||{})[u]|0} ${((m.score||{})[u]|0)===1?'win':'wins'}`:''}</li>`).join('');
+ const list=Object.entries(ps).sort((a,b)=>(a[1].t||0)-(b[1].t||0)).map(([u,p])=>`<li><canvas class="lav" width="12" height="12" data-i="${CH.indexOf(CHI[p.av]||CHI.gary)}"></canvas><b>${esc(p.name)}</b>${u===FB.uid?' (you)':''}${u===m.host?' · host':''} — ${esc(roleName(p.role))}${(m.score||{})[u]?` · ${(m.score||{})[u]|0} ${((m.score||{})[u]|0)===1?'win':'wins'}`:''}</li>`).join('');
  const rb=(r,inner)=>`<button data-go="vs-role-${r}" class="${me.role===r?'on':''}"${taken[r]?' disabled':''}>${inner}</button>`;
  showOv(`<div class="panel wide"><p class="kick">Versus room · share this code with your friends</p><h2 class="code">${esc(VS.code)}</h2><ul class="plist">${list}</ul><p class="lbl">Pick your side</p><div class="roles">${rb('guard','<span>Night guard</span>')}${VS_CHARS.map(id=>rb(id,`<canvas width="12" height="12" data-i="${CH.indexOf(CHI[id])}"></canvas><span>${CHI[id].n}</span>`)).join('')}</div><p class="small">The guard has 3 lives. The animatronics must catch them three times before 6 AM.</p><p class="lbl">AI helpers (animatronics nobody picked)</p><div class="row">${VS_AI.map((n,k)=>`<button data-go="vs-ai-${k}" class="${(m.ai|0)===k?'on':''}"${host?'':' disabled'}>${n}</button>`).join('')}</div><p class="small">${host?(why||'Ready to start!'):'Waiting for the host to start the match.'+(why?' '+why:'')}</p><div class="row">${host?`<button class="big" data-go="vs-start"${why?' disabled':''}>Start match</button>`:''}<button data-go="vs-leave">Leave room</button></div></div>`,1)}
 function vsRole(r){if(VS.pref&&(r==='guard'||VS_CHARS.includes(r)))VS.pref.child('role').set(r).catch(e=>say(dbErr(e)))}
@@ -1012,7 +1025,20 @@ function renderAnim(now){
 
 drawBase();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawBase);
-title();hud();requestAnimationFrame(frame);
+/* ---------- profile ---------- */
+const PF={name:'',av:'gary',sel:'gary'};
+try{PF.name=(localStorage.getItem('ggns-name')||'').trim().slice(0,12);const a=localStorage.getItem('ggns-avatar');if(CHI[a])PF.av=a}catch(e){}
+let pfFrom=null;
+function pfRender(){$('pName').textContent=PF.name||'Guest';const g=$('pAv').getContext('2d');g.clearRect(0,0,12,12);g.drawImage((CHI[PF.av]||CHI.gary).spr,0,0);$('pMoney').textContent='$'+SV.money}
+function profile(first){pfFrom=first?'first':S.state;PF.sel=PF.av;S.state='title';updBtns();
+ showOv(`<div class="panel wide"><h2>${first?'Welcome, night guard!':'Your profile'}<span>${first?'Type your name and pick an avatar':'Change your name or avatar'}</span></h2><div class="form"><label>Your name<input id="pfName" maxlength="12" autocomplete="off" placeholder="Type your name" value="${esc(PF.name)}"></label></div><p class="lbl">Pick an avatar</p><div class="avs">${CH.map((c,i)=>`<button data-go="av-${c.id}" class="${c.id===PF.sel?'on':''}" aria-label="${esc(c.n)}" title="${esc(c.n)}"><canvas width="12" height="12" data-i="${i}"></canvas></button>`).join('')}</div><p class="small" id="pfMsg"></p><div class="row"><button class="big" data-go="pf-save">${first?'Start playing':'Save'}</button>${first?'':'<button data-go="pf-cancel">Cancel</button>'}</div></div>`,1);
+ setTimeout(()=>{const i=$('pfName');if(i)i.focus()},50)}
+function pfSave(){const n=((($('pfName')||{}).value)||'').trim().slice(0,12);if(!n){$('pfMsg').textContent='Please type your name first.';return}
+ PF.name=n;PF.av=CHI[PF.sel]?PF.sel:'gary';try{localStorage.setItem('ggns-name',n);localStorage.setItem('ggns-avatar',PF.av)}catch(e){}
+ pfRender();if(VS.pref)VS.pref.update({name:n,av:PF.av}).catch(()=>{});pfBack()}
+function pfBack(){const f=pfFrom;pfFrom=null;if(VS.code&&!S.vs)return lobby();if(f==='note')return startNight(S.night);if(f==='shop')return shop();title()}
+$('prof').addEventListener('click',()=>{if(pfFrom)return;if(!['title','note','shop','dead','win'].includes(S.state)){say('Finish the night first, then you can edit your profile.');return}initAudio();profile(false)});
+pfRender();if(PF.name)title();else profile(true);hud();requestAnimationFrame(frame);
 }
 </script>
 </body>
