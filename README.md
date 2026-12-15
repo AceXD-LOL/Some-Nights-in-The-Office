@@ -95,6 +95,10 @@ The guard's browser runs the match and shares it with everyone through Firebase 
 
 The first time you open the game it asks for your name and an avatar (any of the animatronics). Your profile badge sits on the right side of the page (above the game on narrower screens): avatar with your name underneath, and your wallet beside it. Click it any time outside a night to change your name or avatar. Your name and avatar also show in Versus lobbies.
 
+## Resizing the layout
+
+On computer screens you can drag the handle between the game and the control panel, and (on wide screens) the handle between How to survive and the game, to change the column widths. Double-click a handle to reset it. Your widths are remembered in your browser.
+
 ## Test menu
 
 The title screen has a small **Test menu (cheats)** button for trying out animatronics. It lets you jump straight to Nights 1–6 or the Custom Night, with optional **Infinite power** and **No jumpscares** (attacks just bounce off). Test runs don't pay you or unlock nights.

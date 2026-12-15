@@ -24,7 +24,7 @@ body{margin:0;background:radial-gradient(1100px 600px at 50% -10%,#3a1f52 0,tran
 .howto{background:#1a1226;border:3px solid var(--edge);border-radius:10px;padding:16px 18px}
 .howto h2{font:14px/1.4 "Press Start 2P",monospace;color:var(--y);margin:0 0 12px}
 .howto ol{margin:0;padding-left:1.3em;font-size:18px;line-height:1.25}.howto li{margin:.5em 0}.howto b{color:var(--g);font-weight:400}
-@media(min-width:1400px){.page{max-width:none;grid-template-columns:300px minmax(0,1fr) auto;justify-content:stretch}
+@media(min-width:1400px){.page{max-width:none;grid-template-columns:var(--lw,300px) minmax(0,1fr) auto;justify-content:stretch}
  .lside,.rside{order:0;position:sticky;top:20px}.lside{max-height:calc(100vh - 40px);overflow:auto}.rside{justify-content:flex-start}.info{order:0;grid-column:2}}
 .marq{background:linear-gradient(#173d1e,#0f2a15);border:4px solid var(--edge);border-bottom:0;border-radius:18px 18px 0 0;padding:16px 20px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;box-shadow:inset 0 0 40px #7cff6b33}
 .marq h1{font:clamp(16px,2.8vw,28px)/1.2 "Press Start 2P",monospace;margin:0;color:var(--g);text-shadow:3px 3px 0 var(--edge),0 0 14px #7cff6b88}
@@ -52,7 +52,13 @@ body{margin:0;background:radial-gradient(1100px 600px at 50% -10%,#3a1f52 0,tran
 .pips{display:flex;gap:2px}.pips span{width:10px;height:14px;background:#3b2b52}.pips span.u{background:var(--g)}.pips span.h{background:var(--y)}.pips span.x{background:var(--r)}
 .view{grid-column:1/-1;color:var(--g)}
 .screen{position:relative;background:#050308;border-radius:10px;padding:10px;box-shadow:inset 0 0 0 3px #000,0 0 0 3px #3b2b52;width:100%;max-width:calc(100vh - 40px);margin-inline:auto}
-.stage{display:flex;flex-direction:column;gap:12px;min-width:0}
+.stage{display:flex;flex-direction:column;gap:12px;min-width:0;position:relative}
+.cab{position:relative}
+.gut{position:absolute;top:0;bottom:0;width:14px;cursor:col-resize;z-index:5;touch-action:none;display:none;border-radius:6px}
+.gut::after{content:"";position:absolute;left:5px;top:50%;width:4px;height:56px;transform:translateY(-50%);border-radius:2px;background:#6a5a8a;opacity:.7}
+.gut:hover,.gut.drag,.gut:focus-visible{background:rgba(255,216,74,.12);outline:none}.gut:hover::after,.gut.drag::after,.gut:focus-visible::after{background:var(--y);opacity:1}
+#gutD{right:-15px}#gutL{left:-17px}
+@media(min-width:901px){#gutD{display:block}}@media(min-width:1400px){#gutL{display:block}}
 .side>.ctrl:not(.vents){flex:3 1 auto;grid-auto-rows:minmax(44px,1fr)}.side>.vents{flex:1 1 auto;grid-auto-rows:minmax(44px,1fr)}.side>.cams{flex:3 1 auto;grid-auto-rows:minmax(40px,1fr)}
 .side>.ctrl button,.side>.cams button{height:100%}
 .side>.ctrl button{font-size:var(--bf,11px)}.side>.ctrl kbd{font-size:var(--kf,9px)}.side>.cams button{font-size:var(--cf,9px)}
@@ -218,6 +224,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
   </div>
 </aside>
 <div class="cab">
+  <div class="gut" id="gutL" role="separator" aria-orientation="vertical" aria-label="Resize the How to survive column" tabindex="0" title="Drag to resize · double-click to reset"></div>
   <header class="marq">
     <h1>Some Nights in the Office<small>A night shift at Gator Gary's</small></h1>
     <p>Sixteen animatronics, One nightguard</p>
@@ -225,6 +232,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
   <div class="checker"></div>
   <main class="deck">
     <div class="stage">
+    <div class="gut" id="gutD" role="separator" aria-orientation="vertical" aria-label="Resize the game and control panel" tabindex="0" title="Drag to resize · double-click to reset"></div>
     <div class="screen">
       <canvas id="game" aria-label="Top-down map of the pizzeria"></canvas>
       <div id="ov"></div>
@@ -1220,12 +1228,25 @@ $('realGary').addEventListener('pointerdown',rgHit);$('flashCam').addEventListen
 /* ---------- fit the deck to the window ---------- */
 function fitDeck(){const d=document.querySelector('.deck');if(!matchMedia('(min-width:901px)').matches){d.style.gridTemplateColumns='';return}
  const cs=getComputedStyle(d),w=d.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),h=d.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+ if(LAY.sw){const side=Math.round(Math.max(280,Math.min(LAY.sw,w-16-240)));LAY.sw=side;d.style.gridTemplateColumns=`${w-16-side}px ${side}px`;return}
  const sq=Math.max(240,Math.floor(Math.min(h-80,w-330-16)));d.style.gridTemplateColumns=`${sq}px minmax(330px,1fr)`}
+const LAY={lw:null,sw:null};try{const l=JSON.parse(localStorage.getItem('ggns-layout'));if(l){LAY.lw=+l.lw||null;LAY.sw=+l.sw||null}}catch(e){}
+function saveLay(){try{localStorage.setItem('ggns-layout',JSON.stringify(LAY))}catch(e){}}
+function applyLw(){const pg=document.querySelector('.page');if(LAY.lw)pg.style.setProperty('--lw',LAY.lw+'px');else pg.style.removeProperty('--lw')}
+function dragGut(el,onMove,onReset){
+ el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);el.classList.add('drag');document.body.style.cursor='col-resize';
+  const mv=ev=>onMove(ev.clientX),up=()=>{el.classList.remove('drag');document.body.style.cursor='';el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);saveLay()};
+  el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)});
+ el.addEventListener('dblclick',()=>{onReset();saveLay()});
+ el.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();e.stopPropagation();const r=el.getBoundingClientRect();onMove(r.left+r.width/2+(e.key==='ArrowLeft'?-24:24));saveLay()})}
 function fitSide(){const sd=$('side'),b=sd.querySelector('.ctrl [data-a=dl]'),cb=sd.querySelector('.cams button');if(!b||!cb)return;
  const r=b.getBoundingClientRect(),q=cb.getBoundingClientRect();if(!r.height)return;
  const bf=Math.max(11,Math.min(26,r.height*.2,r.width*.075)),cf=Math.max(9,Math.min(20,q.height*.2,q.width*.085)),hf=Math.max(11,Math.min(17,sd.clientWidth*.03,bf+3));
  sd.style.setProperty('--bf',bf.toFixed(1)+'px');sd.style.setProperty('--kf',(bf*.72).toFixed(1)+'px');sd.style.setProperty('--cf',cf.toFixed(1)+'px');sd.style.setProperty('--hf',hf.toFixed(1)+'px')}
 const sideRO=new ResizeObserver(fitSide);sideRO.observe($('side'));
+dragGut($('gutD'),x=>{const d=document.querySelector('.deck'),r=d.getBoundingClientRect(),cs=getComputedStyle(d);LAY.sw=Math.round(r.right-parseFloat(cs.borderRightWidth)-parseFloat(cs.paddingRight)-x-8);fitDeck()},()=>{LAY.sw=null;fitDeck()});
+dragGut($('gutL'),x=>{const l=document.querySelector('.lside').getBoundingClientRect();LAY.lw=Math.round(Math.max(200,Math.min(560,x-l.left-10)));applyLw()},()=>{LAY.lw=null;applyLw()});
+applyLw();
 const deckRO=new ResizeObserver(fitDeck);deckRO.observe(document.querySelector('.deck'));addEventListener('resize',fitDeck);
 /* ---------- profile ---------- */
 const PF={name:'',av:'gary',sel:'gary'};
