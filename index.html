@@ -519,6 +519,7 @@ function doorResolve(c,loc){
    S.saves++;bang(panOf(loc));const home=c.freeze||c.invis||c.path[0]==='stage';retreat(c,home?0:1);
    say(c.path[0]==='stage'&&!c.invis?`Something pounds on the ${side} door... then clanks all the way back to the stage.`:`Something pounds on the ${side} door... then shuffles away.`);
 }
+const ventBusy=(c,node)=>CH.some(o=>o!==c&&o.lv&&o.kind==='vent'&&o.node===node);
 const AI={
  path(c,dt,grace){
   const loc=c.path[c.i],watched=S.mon&&camRoom()===loc;
@@ -546,6 +547,7 @@ const AI={
   let nx;
   if(n==='ve')nx='vt';else if(n==='vt')nx='LMR'[rand()*3|0]+'1';else if(n==='vD')nx='L2';
   else{const s=n[0],adj=s==='M'?(rand()<.5?'L':'R'):'M';nx=n[1]==='1'?(rand()<.7?s+'2':adj+'2'):(rand()<.72?s+'d':adj+'2')}
+  if(nx[1]==='d'&&ventBusy(c,nx))return;
   c.node=nx;if(S.mon&&camRoom()==='vents')S.stat=.6;rattle(VP[nx]);
   if(nx[1]==='d'){sensor(VN['LMR'.indexOf(nx[0])]+' vent');}if(nx[1]==='d')c.dt=6-Math.min(3,c.lv/6)+rand()*2.5;
  },
@@ -913,6 +915,7 @@ function vsCmd(d){const c=CHI[d.c];if(!c||!c.ctrl||c.cd>0)return;const a=d.a,s=d
   else if(a==='x'&&/^[LMR][12]$/.test(n)&&/^[LMR]$/.test(s)&&s!==n[0]&&(n[0]==='M'||s==='M'))nx=s+'2';
   else if(a==='back')nx=n==='vt'||n==='vD'?'ve':/^[LMR]1$/.test(n)?'vt':/^[LMR]2$/.test(n)?n[0]+'1':/^[LMR]d$/.test(n)?n[0]+'2':null;
   else if(a==='atk'&&/^[LMR]d$/.test(n)&&c.at>=2.5){c.cd=cool;ventResolve(c);return}
+  if(nx&&nx[1]==='d'&&ventBusy(c,nx))return;
   if(nx){c.node=nx;c.at=0;c.cd=cool;rattle(VP[nx]);if(S.mon&&camRoom()==='vents')S.stat=.6;if(nx[1]==='d')sensor(VN['LMR'.indexOf(nx[0])]+' vent')}
   return}
  if(!c.path)return;
@@ -986,7 +989,7 @@ function animOpts(c,w){const R=c.cd<=0,o=[];
   if(n==='ve')o.push({a:'adv',label:'Crawl into the vents',en:R,key:'W'});
   else if(n==='vD')o.push({a:'adv',label:'Crawl to the left shaft',en:R,key:'W'});
   else if(n==='vt')['L','M','R'].forEach((s,k)=>o.push({a:'sh',s,label:'Take the '+VN[k]+' shaft',en:R,key:String(k+1)}));
-  else if(/^[LMR][12]$/.test(n)){o.push({a:'adv',label:n[1]==='1'?'Crawl down':'Drop to the grate',en:R,key:'W'});
+  else if(/^[LMR][12]$/.test(n)){{const busy=n[1]==='2'&&ventBusy(c,n[0]+'d');o.push({a:'adv',label:n[1]==='1'?'Crawl down':busy?'Grate taken, wait':'Drop to the grate',en:R&&!busy,key:'W'})}
    (n[0]==='M'?['L','R']:['M']).forEach(s=>o.push({a:'x',s,label:'Cross to the '+VN['LMR'.indexOf(s)]+' shaft',en:R,key:s==='L'?'A':s==='R'?'D':(n[0]==='L'?'D':'A')}))}
   else if(n[1]==='d')o.push({a:'atk',label:'ATTACK!',en:R&&c.at>=2.5,key:'Space'});
   if(n!=='ve')o.push({a:'back',label:'Back up',en:R,key:'S'});return o}
