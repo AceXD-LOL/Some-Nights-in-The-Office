@@ -99,4 +99,26 @@ The first time you open the game it asks for your name and an avatar (any of the
 
 The title screen has a small **Test menu (cheats)** button for trying out animatronics. It lets you jump straight to Nights 1–6 or the Custom Night, with optional **Infinite power** and **No jumpscares** (attacks just bounce off). Test runs don't pay you or unlock nights.
 
-Five nights of rising difficulty. Beating Night 5 unlocks Night 6 and the **Custom Night**, where you set each animatronic from 0 to 20. Progress is saved in your browser.
+Five nights of rising difficulty, then Night 6.
+
+## Night 6: Real Gary
+
+On Night 6 a smooth, detailed "Real Gary" (not pixel art) crawls out of the game and onto the web page from the left, right or bottom edge, growing as his threat bar fills. Click him over and over to push him back (each click -7%), and fire the round **flash camera** button (or press **F**) for a big knock-back and a short stun (8-second cooldown). If the bar fills, he gets you. Mr. Tix never walks in during a Real Gary attack.
+
+## Custom Night and challenges
+
+Beating Night 6 unlocks the **Custom Night**. Set each of the 16 animatronics from 0 to 20 yourself, or pick a themed challenge. Beating a challenge unlocks a badge cosmetic (border colour and a title under your name), which you equip from your profile.
+
+| Challenge | Lineup | Reward |
+| --- | --- | --- |
+| Ladies' Night | Penny, Hattie, Fizz, Bubbles, Mimi at 20 | Party Pink, "Ladies' Choice" |
+| When Gators Attack | Gary, Hollow at 20; Sprocket, Penny at 12 | Swamp Green, "Gator Wrangler" |
+| Vent-ilation Problems | Tangles, Dusty at 20; Pop, Static Stan at 12 | Ductwork Steel, "Air Quality Inspector" |
+| Hands Off Policy | Mr. Tix 20; Hollow, Static Stan 15; Pop 10 | Golden Statue, "Professional Statue" |
+| All-You-Can-Eat Seafood | Clyde, Bubbles at 20; Fizz 12 | Low Tide, "Seafood Survivor" |
+| Pest Control Failed | Nibbles 20; Echo, Fizz 18 | Cheddar Gold, "Pest Control" |
+| Silent But Deadly | Echo, Mimi at 20; Hattie 12 | Hush Purple, "The Whisperer" |
+| Uncanny Valley | Real Gary all night; Gary 15; Sprocket, Penny 10 | Uncanny Red, "Too Real" |
+| The Whole Pizza | Everyone at 20, plus Real Gary | Legendary Rainbow (animated), "Gator Gary's Legend" |
+
+Progress is saved in your browser.
