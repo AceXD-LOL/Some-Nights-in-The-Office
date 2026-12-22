@@ -547,7 +547,29 @@ $('ov').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g
  else title()});
 
 /* ---------- controls ---------- */
-$('cams').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-c="${n}" aria-label="Camera ${n}: ${NAME(CAMS[n])}">${n}<br>${NAME(CAMS[n]).split(' ')[0]}</button>`).join('');
+$('cams').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-c="${n}" aria-label="Camera ${n}: ${NAME(CAMS[n])}"><canvas class="th" width="64" height="40"></canvas><span class="cn">${n}</span><span class="cl">${NAME(CAMS[n]).split(' ')[0]}</span></button>`).join('');
+/* camera buttons: a picture of each room cut from the map */
+function camThumbs(){document.querySelectorAll('#cams [data-c]').forEach(b=>{const id=CAMS[+b.dataset.c],rs=camRects(id),k=b.querySelector('canvas');
+ const bw=Math.max(32,Math.round(b.clientWidth/2)),bh=Math.max(20,Math.round(b.clientHeight/2));if(k.width!==bw||k.height!==bh){k.width=bw;k.height=bh}const CW=bw,CHh=bh;
+ let x0=99,y0=99,x1=0,y1=0;rs.forEach(([x,y,w,h])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+w);y1=Math.max(y1,y+h)});
+ const g=k.getContext('2d');
+ /* show the whole room: pad the room's box out to the button's shape with the surrounding map, then fit */
+ const rw=t(x1-x0),rh=t(y1-y0),ar=CW/CHh,contain=Math.min(CW/rw,CHh/rh),cover=Math.max(CW/rw,CHh/rh),sc=Math.sqrt(contain*cover);
+ /* halfway between showing the whole room and filling the button */
+ const sw=CW/sc,sh=CHh/sc,cx0=t(x0)+rw/2-sw/2,cy0=t(y0)+rh/2-sh/2;g.imageSmoothingEnabled=false;g.fillStyle='#0a0710';g.fillRect(0,0,CW,CHh);
+ g.globalAlpha=.45;g.drawImage(base,cx0,cy0,sw,sh,0,0,CW,CHh);g.globalAlpha=1;
+ rs.forEach(([x,y,w,h])=>g.drawImage(base,t(x),t(y),t(w),t(h),(t(x)-cx0)*sc,(t(y)-cy0)*sc,t(w)*sc,t(h)*sc))})}
+{let rT=0;new ResizeObserver(()=>{clearTimeout(rT);rT=setTimeout(camThumbs,60)}).observe($('cams'))}
+/* control buttons: pixel icon + small label */
+const BTNI={dl:['door',-1,'Left door'],dr:['door',1,'Right door'],ll:['light',-1,'Left light'],lr:['light',1,'Right light'],mon:['cam',0,'Cameras'],wind:['wind',0,'Wind music box'],v0:['vent',-1,'Left vent'],v1:['vent',0,'Middle vent'],v2:['vent',1,'Right vent']};
+document.querySelectorAll('.ctrl [data-a]').forEach(b=>{const a=b.dataset.a,i=BTNI[a];if(!i)return;const key=(b.querySelector('kbd')||{}).textContent||'';
+ b.setAttribute('aria-label',i[2]+(key?' ('+key+')':''));b.classList.add('pic');
+ b.innerHTML=`<canvas class="gi" width="20" height="16"></canvas><span class="bl">${a[0]==='v'?['Left','Middle','Right'][+a[1]]:a==='wind'?'Wind box (cam 2)':i[2]}</span><kbd>${key}</kbd>`});
+let giKey='';
+function btnGlyphs(){const key=[S.dl,S.dr,S.ll,S.lr,S.mon,S.v.join('')].join();if(key===giKey)return;giKey=key;
+ document.querySelectorAll('.ctrl [data-a]').forEach(b=>{const a=b.dataset.a,i=BTNI[a],k=b.querySelector('canvas');if(!i||!k)return;
+  const on=!!(a[0]==='v'?S.v[+a[1]]:a==='wind'?0:S[a]),g=k.getContext('2d');g.clearRect(0,0,20,16);
+  glyph(g,i[0],on,10,8,on?'#1a1226':'#efe6ff',on?(a==='ll'||a==='lr'?'#ffd84a':a==='mon'?'#7cff6b':'#ff3b3b'):'#3a2d52',i[1])})}
 $('cams').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)setCam(+b.dataset.c)});
 document.querySelectorAll('.ctrl').forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a)}));
 addEventListener('keydown',e=>{
@@ -577,7 +599,7 @@ cv.addEventListener('pointerdown',e=>{
 });
 function updBtns(){
  document.querySelectorAll('.ctrl [data-a]').forEach(b=>{const a=b.dataset.a;if(a==='wind')return;const on=!!(a[0]==='v'?S.v[+a[1]]:S[a]);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
- document.querySelectorAll('#cams [data-c]').forEach(b=>b.classList.toggle('on',!!S.mon&&+b.dataset.c===S.cam));
+ document.querySelectorAll('#cams [data-c]').forEach(b=>b.classList.toggle('on',!!S.mon&&+b.dataset.c===S.cam));btnGlyphs();
  const wb=document.querySelector('[data-a=wind]'),pop=CHI.pop;wb.hidden=!(!calm()&&pop.lv);wb.classList.toggle('ready',!!(S.mon&&S.cam===2));
 }
 let hudKey='';
@@ -673,18 +695,21 @@ function iconList(){const L=[
  const pop=CHI.pop;if(!calm()&&pop.lv&&!pop.out&&S.mon&&S.cam===2){const [x,y,w,h]=ROOMS.backstage.r;L.push({a:'wind',x:x+w/2,y:y+h-.8,k:'wind',on:0})}
  return L}
 let iconHover=-1;
+/* pixel glyphs: k=kind, centre (x,y), colour col, dark=fill colour for cut-outs */
+function glyph(g,k,on,x,y,col,dark='#08050c',side=0,now=0){g.fillStyle=col;const f=(a,b,w,h)=>g.fillRect(x+a,y+b,w,h);
+ if(k==='door'){if(on){f(-5,-6,10,12);g.fillStyle=dark;for(let i=-4;i<6;i+=3)f(-5,i,10,1)}else{f(-5,-6,10,1);f(-5,-6,1,12);f(4,-6,1,12);f(-5,5,10,1);f(side>0?-3:1,0,2,2)}}
+ else if(k==='light'){f(-3,-6,6,1);f(-4,-5,8,6);f(-2,1,4,1);f(-2,3,4,2);if(on){f(-7,-3,2,1);f(5,-3,2,1);f(-6,-7,1,2);f(5,-7,1,2)}else{g.fillStyle=dark;f(-2,-4,4,4)}}
+ else if(k==='vent'){f(-6,-5,12,1);f(-6,4,12,1);f(-6,-5,1,10);f(5,-5,1,10);for(let i=-3;i<4;i+=2)f(-4,i,8,1);if(on)f(-6,-1,12,2)}
+ else if(k==='cam'){f(-6,-3,9,7);f(3,-2,3,5);f(-4,-5,3,2);g.fillStyle=dark;f(-3,-1,3,3);if(on&&Math.sin(now*6)>0){g.fillStyle='#ff3b3b';f(1,-2,1,1)}}
+ else if(k==='wind'){f(-1,-6,2,9);f(-5,-6,10,2);f(-5,-6,2,5);f(3,-6,2,5);f(-3,3,6,3)}
+ if(side&&k!=='cam'&&k!=='wind'){g.fillStyle=col;const ax=side<0?-8:7;f(ax,-1,1,3);f(ax+(side<0?1:-1),0,1,1)}}
 function drawIcons(now){if(!SET.icons||S.state!=='play'||S.vs>=2)return;const out=S.out;
  iconList().forEach((o,k)=>{const x=Math.round(t(o.x)),y=Math.round(t(o.y)),hv=k===iconHover;cx.save();cx.globalAlpha=out?.35:1;
   const col=o.on?(o.k==='light'?'#ffd84a':o.k==='cam'?'#7cff6b':'#ff3b3b'):o.k==='wind'?'#ffd84a':'#b9a8d8';
   cx.fillStyle='rgba(8,5,12,.82)';cx.fillRect(x-9,y-9,18,18);cx.fillStyle=hv?'#ffffff':col;
   cx.fillRect(x-9,y-9,18,1);cx.fillRect(x-9,y+8,18,1);cx.fillRect(x-9,y-9,1,18);cx.fillRect(x+8,y-9,1,18);
   if(o.on){cx.fillStyle=col+'33';cx.fillRect(x-8,y-8,16,16)}
-  cx.fillStyle=col;const f=(a,b,w,h)=>cx.fillRect(x+a,y+b,w,h);
-  if(o.k==='door'){if(o.on){f(-5,-6,10,12);cx.fillStyle='#08050c';for(let i=-4;i<6;i+=3)f(-5,i,10,1)}else{f(-5,-6,10,1);f(-5,-6,1,12);f(4,-6,1,12);f(-5,5,10,1);f(1,0,2,2)}}
-  else if(o.k==='light'){f(-3,-6,6,1);f(-4,-5,8,6);f(-2,1,4,1);f(-2,3,4,2);if(o.on){f(-7,-3,2,1);f(5,-3,2,1);f(-6,-7,1,2);f(5,-7,1,2)}else{cx.fillStyle='#08050c';f(-2,-4,4,4)}}
-  else if(o.k==='vent'){f(-6,-5,12,1);f(-6,4,12,1);f(-6,-5,1,10);f(5,-5,1,10);for(let i=-3;i<4;i+=2)f(-4,i,8,1);if(o.on){f(-6,-1,12,2)}}
-  else if(o.k==='cam'){f(-6,-3,9,7);f(3,-2,3,5);f(-4,-5,3,2);cx.fillStyle='#08050c';f(-3,-1,3,3);if(o.on&&Math.sin(now*6)>0){cx.fillStyle='#ff3b3b';f(1,-2,1,1)}}
-  else if(o.k==='wind'){f(-1,-6,2,9);f(-5,-6,10,2);f(-5,-6,2,5);f(3,-6,2,5);f(-3,3,6,3)}
+  glyph(cx,o.k,o.on,x,y,col,'#08050c',0,now);
   cx.restore()});
  if(!S.mon)for(const n in CAMS){const [x,y]=camRects(CAMS[n])[0];label('▣'+n,t(x)+1,t(y)+1)}}
 function render(now){
@@ -1014,7 +1039,7 @@ function renderAnim(now){
   if(c.id===S.role){const x=t(p[0]),y=t(p[1])-22-Math.round(Math.sin(now*6)*2);cx.fillStyle='#ffd84a';for(let r=0;r<5;r++)cx.fillRect(x-r,y-r,1+r*2,1)}});
 }
 
-drawBase();
+drawBase();camThumbs();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawBase);
 /* ---------- real gary (night 6 + some challenges) ---------- */
 const RG={on:0,t:40,th:0,cd:0,stun:0,x:50,step:0,voice:0};
