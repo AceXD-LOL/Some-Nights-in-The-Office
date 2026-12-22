@@ -43,7 +43,7 @@ body{margin:0;background:radial-gradient(1100px 600px at 50% -10%,#3a1f52 0,tran
 .checker{height:12px;background:repeating-conic-gradient(#efe6d2 0 25%,#1a1226 0 50%) 0 0/12px 12px;border-inline:4px solid var(--edge)}
 .deck{background:linear-gradient(90deg,#2b1d3d,#22182f 8%,#22182f 92%,#2b1d3d);border:4px solid var(--edge);border-top:0;border-radius:0 0 10px 10px;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:stretch}
 .side{display:flex;flex-direction:column;gap:10px}
-.hud{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;font:11px/1.4 "Press Start 2P",monospace;background:#0a0710;border:2px solid #3b2b52;border-radius:6px;padding:12px}
+.hud{position:relative;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;font:11px/1.4 "Press Start 2P",monospace;background:#0a0710;border:2px solid #3b2b52;border-radius:6px;padding:12px}
 .hud .clock{font-size:20px;color:var(--y);grid-column:1/-1}
 .bar{display:block;height:14px;background:#1a1226;border:2px solid var(--edge)}
 .bar>i{display:block;height:100%;width:100%;background:var(--g)}#hh{background:var(--y)}
@@ -164,6 +164,7 @@ button.tiny{font-size:9px;padding:8px 12px;min-height:36px;background:#2a1f3d;co
 .rgthumb{width:56px;height:57px;flex:none}.rgthumb .rgsvg{width:100%;height:100%}
 #scReal{width:min(82%,72vh);animation:shake .06s infinite}#scReal[hidden]{display:none}#scReal .rgsvg{width:100%;height:auto;display:block}
 @media(prefers-reduced-motion:reduce){#realGary,#scReal,.prof.legend,.rglurch,.rgArmL,.rgArmR{animation:none;transition:none}}
+.hbtns{position:absolute;top:8px;right:8px;display:flex;gap:6px}.hbtns[hidden]{display:none}.hbtns button{min-height:34px;padding:6px 10px;font-size:9px}.hbtns kbd{display:inline;margin:0 0 0 6px}#exitBtn{background:#5a1a24}
 button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .side.anim .ctrl,.side.anim .cams,.side.anim .lbl{display:none}
 .apanel{display:flex;flex-direction:column;gap:8px;background:#0a0710;border:2px solid #3b2b52;border-radius:6px;padding:12px}
@@ -220,7 +221,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
       <li>Every door, light, vent door and camera adds to <b>usage</b>. Run out of power and nothing closes.</li>
       <li>Before each night the manager leaves a <b>note</b> on how to handle tonight's new animatronics. At 6 AM you get <b>paid</b>: shift pay, a bonus for power left and for every close call. Spend it at the <b>Prize Counter</b> shop on upgrades and one-night items.</li>
       <li><b>Versus</b> (online): one friend is the guard, the others each control an animatronic. Create a room and share the code. In Versus the guard has <b>3 lives</b> and must find <b>power coins</b> on the cameras: click a coin on the map to get 5% power back.</li>
-      <li>Beat Night 5 to unlock Night 6, where <b>Real Gary</b> crawls out of the game onto the page: click him over and over and fire the <b>flash camera</b> (F). Beat Night 6 to unlock the <b>Custom Night</b> and its challenges, which award badge cosmetics for your profile.</li>
+      <li>Need a break? Press <b>P</b> or <b>Esc</b> (or the <b>Pause</b> button) during a night to pause, restart the night or quit.</li>
     </ol>
   </div>
 </aside>
@@ -243,6 +244,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     </div>
     <div class="side" id="side">
       <div class="hud" id="hud">
+        <span class="hbtns" id="hbtns" hidden><button id="pauseBtn" aria-label="Pause (P or Esc)">Pause<kbd>P</kbd></button><button id="exitBtn" aria-label="Exit this night">Exit</button></span>
         <span id="hc" class="clock">12 AM</span>
         <span>Next hour</span><span><b id="hs">50s</b><i class="bar"><i id="hh"></i></i></span>
         <span>Shift left</span><span id="hl">5:00</span>
@@ -737,6 +739,11 @@ function update(dt){
  if(S.realGary&&!S.vs){rgTick(dt);if(S.state!=='play')return}
  for(const c of CH){if(c.ctrl){ctrlTick(c,dt);if(S.state!=='play')return;continue}if(!c.lv)continue;AI[c.kind](c,dt,grace);if(S.state!=='play')return}
 }
+function pauseGame(){if(S.state!=='play'||S.vs)return;S.state='paused';humOff();updBtns();
+ showOv(`<div class="panel"><h2>Paused<span>${S.night===7?'Custom night':'Night '+S.night}${S.cheat?' (test)':''} · ${clock()}</span></h2><p class="small">The night is frozen. Nothing moves until you resume.</p><div class="row"><button class="big" data-go="resume">Resume</button><button data-go="restart">Restart night</button><button data-go="quit">Quit to title</button></div><p class="small">Quitting or restarting gives up this night: no pay, and one-night shop items already used stay used.</p></div>`)}
+function exitPrompt(){if(S.state==='play'&&!S.vs){S.state='paused';humOff();updBtns()}if(S.state!=='paused')return;
+ showOv(`<div class="panel"><h2 class="dead">Quit this night?<span>${S.night===7?'Custom night':'Night '+S.night} · ${clock()}</span></h2><p>You'll go back to the title screen. This night won't be paid, and one-night shop items already used stay used.</p><div class="row"><button class="big" data-go="resume">Keep playing</button><button data-go="quit">Quit to title</button></div></div>`)}
+function resumeGame(){if(S.state!=='paused')return;S.state='play';$('ov').hidden=true;humOn();if(S.out)musicBox();updBtns()}
 function tixCheck(){const x=CHI.tix;if(x.lv&&x.on){kill(x);return true}return false}
 function act(a){
  if(S.state!=='play'||S.out)return;initAudio();
@@ -814,6 +821,7 @@ $('ov').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g
  else if(v==='custom'){if(SV.beat6||S.cheat)customPanel();else title()}else if(v==='cstart')startNight(7);
  else if(v==='clockin')clockIn();else if(v==='shop')shop(shopFrom());
  else if(v==='pf-save')pfSave();else if(v==='pf-cancel')pfBack();else if(v.startsWith('av-')&&CHI[v.slice(3)]){PF.sel=v.slice(3);document.querySelectorAll('.avs button').forEach(b=>b.classList.toggle('on',b.dataset.go===v))}
+ else if(v==='resume')resumeGame();else if(v==='restart'){rgReset();startNight(S.night)}else if(v==='quit'){rgReset();humOff();title()}
  else if(v==='cheat')cheatMenu();else if(v.startsWith('cheat-n-')){S.cheat=1;startNight(+v.slice(8))}else if(v==='cheat-custom'){S.cheat=1;customPanel()}
  else if(v==='cheat-inf'){CHEAT.inf^=1;cheatMenu()}else if(v==='cheat-god'){CHEAT.god^=1;cheatMenu()}
  else if(v==='vs')vsMenu();else if(v==='vs-create')vsCreate();else if(v==='vs-join')vsJoin();else if(v==='vs-leave')vsLeave();else if(v==='vs-start')vsStart();else if(v==='vs-rematch')vsRematch();
@@ -829,6 +837,7 @@ $('cams').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-c="${n}" aria-label
 $('cams').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)setCam(+b.dataset.c)});
 document.querySelectorAll('.ctrl').forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a)}));
 addEventListener('keydown',e=>{
+ if((e.key==='Escape'||e.key.toLowerCase()==='p')&&!(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))){if(S.state==='play'&&!S.vs){e.preventDefault();pauseGame();return}if(S.state==='paused'){e.preventDefault();resumeGame();return}}
  if(e.key==='Enter'&&e.target&&e.target.id==='vsCode'){e.preventDefault();vsJoin();return}
  if(e.key==='Enter'&&e.target&&e.target.id==='pfName'){e.preventDefault();pfSave();return}
  if(!$('ov').hidden&&e.target.closest&&e.target.closest('#ov'))return;
@@ -854,6 +863,7 @@ function updBtns(){
 }
 let hudKey='';
 function hud(){
+ {const pb=$('hbtns'),show=(S.state==='play'||S.state==='paused')&&!S.vs;if(pb.hidden===show)pb.hidden=!show;$('pauseBtn').firstChild.textContent=S.state==='paused'?'Resume':'Pause'}
  {const fb=$('flashCam'),show=!!(S.realGary&&S.state==='play'&&!S.vs);if(fb.hidden===show)fb.hidden=!show;if(show){fb.style.setProperty('--cd',(RG.cd/8*360).toFixed(0)+'deg');fb.disabled=RG.cd>0}}
  const p=Math.ceil(S.power),u=calm()||S.out?0:usage(),pop=CHI.pop,showPop=!calm()&&pop.lv>0;
  const v=S.out?'NO POWER':S.lock>0?`CAMERAS REBOOTING ${Math.ceil(S.lock)}s`:S.mon?`CAM ${S.cam} · ${NAME(camRoom())}`:'Cams off';
@@ -1244,7 +1254,9 @@ function rgTick(dt){RG.cd=Math.max(0,RG.cd-dt);
 function rgHit(e){if(S.state!=='play'||!RG.on)return;e.preventDefault();initAudio();RG.th-=7;const el=$('realGary');el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');noise(.07,.25,0,700);tone(120+rand()*60,.08,'square',.06);if(RG.th<=0)rgEnd(1);else rgPos()}
 function flashCam(){if(S.state!=='play'||!S.realGary||RG.cd>0)return;initAudio();RG.cd=8;const fl=$('flash');fl.classList.add('on');setTimeout(()=>fl.classList.remove('on'),60);
  noise(.15,.45,0,5200);tone(2600,.08,'square',.06);if(RG.on){RG.th-=45;RG.stun=2.5;if(RG.th<=0)rgEnd(1);else rgPos()}}
-$('realGary').addEventListener('pointerdown',rgHit);$('flashCam').addEventListener('click',flashCam);
+$('realGary').addEventListener('pointerdown',rgHit);
+$('pauseBtn').addEventListener('click',()=>S.state==='paused'?resumeGame():pauseGame());$('exitBtn').addEventListener('click',exitPrompt);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.state==='play'&&!S.vs)pauseGame()});$('flashCam').addEventListener('click',flashCam);
 /* ---------- fit the deck to the window ---------- */
 function fitDeck(){const d=document.querySelector('.deck');if(!matchMedia('(min-width:901px)').matches){d.style.gridTemplateColumns='';return}
  const cs=getComputedStyle(d),w=d.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),h=d.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);

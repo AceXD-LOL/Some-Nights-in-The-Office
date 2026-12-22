@@ -95,6 +95,10 @@ The guard's browser runs the match and shares it with everyone through Firebase 
 
 The first time you open the game it asks for your name and an avatar (any of the animatronics). Your profile badge sits on the right side of the page (above the game on narrower screens): avatar with your name underneath, and your wallet beside it. Click it any time outside a night to change your name or avatar. Your name and avatar also show in Versus lobbies.
 
+## Pausing
+
+Press **P** or **Esc**, or click **Pause** in the top corner of the side panel, to pause a night. The **Exit** button next to it asks "Quit this night?" and takes you back to the title. From the pause menu you can resume, restart the night or quit to the title. The game also pauses by itself if you switch tabs. Versus matches can't be paused.
+
 ## Resizing the layout
 
 On computer screens you can drag the handle between the game and the control panel, and (on wide screens) the handle between How to survive and the game, to change the column widths. Double-click a handle to reset it. Your widths are remembered in your browser.
