@@ -564,7 +564,7 @@ function camThumbs(){document.querySelectorAll('#cams [data-c]').forEach(b=>{con
 const BTNI={dl:['door',-1,'Left door'],dr:['door',1,'Right door'],ll:['light',-1,'Left light'],lr:['light',1,'Right light'],mon:['cam',0,'Cameras'],wind:['wind',0,'Wind music box'],v0:['vent',-1,'Left vent'],v1:['vent',0,'Middle vent'],v2:['vent',1,'Right vent']};
 document.querySelectorAll('.ctrl [data-a]').forEach(b=>{const a=b.dataset.a,i=BTNI[a];if(!i)return;const key=(b.querySelector('kbd')||{}).textContent||'';
  b.setAttribute('aria-label',i[2]+(key?' ('+key+')':''));b.classList.add('pic');
- b.innerHTML=`<canvas class="gi" width="20" height="16"></canvas><span class="bl">${a[0]==='v'?['Left','Middle','Right'][+a[1]]:a==='wind'?'Wind box (cam 2)':i[2]}</span><kbd>${key}</kbd>`});
+ b.innerHTML=`<canvas class="gi" width="20" height="16"></canvas><span class="bw"><span class="bl">${a[0]==='v'?['Left','Middle','Right'][+a[1]]:a==='wind'?'Wind box (cam 2)':i[2]}</span><kbd>${key}</kbd></span>`});
 let giKey='';
 function btnGlyphs(){const key=[S.dl,S.dr,S.ll,S.lr,S.mon,S.v.join('')].join();if(key===giKey)return;giKey=key;
  document.querySelectorAll('.ctrl [data-a]').forEach(b=>{const a=b.dataset.a,i=BTNI[a],k=b.querySelector('canvas');if(!i||!k)return;
