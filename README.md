@@ -45,7 +45,7 @@ The office sits at the bottom. Rooms run down both sides to the left and right d
 | Bubbles (octopus) | Night 4 | Reaches both doors at once. Close both. |
 | Hollow (empty gold suit) | Night 5 | May appear in the office when you put cameras down. Turn them back on fast. |
 | Echo | Night 5 | Invisible on cameras and lights. Listen for footsteps and breathing at a door. |
-| Mr. Tix | Night 5 | Walks into the office after 2 AM. Don't press anything until he leaves. |
+| Mr. Tix | Night 5 | Walks into the office after 2 AM with a loud bell and keeps ticking while he's there. Every button you press while he's in fills his **patience bar** (shown in the side panel and over him), and it never goes down for the rest of the night. Fill it and he gets you. |
 | Dusty (vent bot) | Night 4 | **Let it in.** Friendly vent-cleaner: when it reaches a grate, keep that vent door open so it drops into the office (+6% power). Closing the vent on it gets you caught. Dusty and Tangles never wait at the same grate. |
 
 ## Notes, pay and the shop

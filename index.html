@@ -48,6 +48,7 @@ body{margin:0;background:radial-gradient(1100px 600px at 50% -10%,#3a1f52 0,tran
 .bar{display:block;height:14px;background:#1a1226;border:2px solid var(--edge)}
 .bar>i{display:block;height:100%;width:100%;background:var(--g)}#hh{background:var(--y)}
 .hud .lvr{display:none}.hud.vs .lvr{display:block}#hlv{color:var(--r);font-size:16px;letter-spacing:.25em}
+.hud .tixr{display:none}.hud.tix .tixr{display:block}#htb{background:var(--r)}#htw.hot{color:var(--r)}
 .hud .mb{display:none}.hud.pop .mb{display:block}.hud .mb.low{color:var(--r)}
 .pips{display:flex;gap:2px}.pips span{width:10px;height:14px;background:#3b2b52}.pips span.u{background:var(--g)}.pips span.h{background:var(--y)}.pips span.x{background:var(--r)}
 .view{grid-column:1/-1;color:var(--g)}
@@ -251,6 +252,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
         <span>Night</span><span id="hn">1</span>
         <span>Power</span><span><b id="hp">100%</b><i class="bar"><i id="hb"></i></i></span>
         <span class="lvr">Guard lives</span><span class="lvr" id="hlv"></span>
+        <span class="tixr">Mr. Tix</span><span class="tixr" id="htw"><b id="htx">0%</b><i class="bar"><i id="htb"></i></i></span>
         <span class="mb">Music box</span><span class="mb" id="hmw"><b id="hm">100%</b><i class="bar"><i id="hmb"></i></i></span>
         <span>Usage</span><span id="hu" class="pips"></span>
         <span id="hv" class="view">Cams off</span>
@@ -405,8 +407,8 @@ const CH=[
   paths:[['arcade','party','westhall','wdoor'],['stage','dining','easthall','edoor']],
   spr:mk(['...vvvvvv...','..vvvvvvvv..','.vvvvvvvvvv.','.vvwvvvvwvv.','.vvvvvvvvvv.','.vvvkkkkvvv.','..vvvvvvvv..','.vvvvvvvvvv.','vvvvvvvvvvvv','vv.vvvvvv.vv','...vv..vv...','...vv..vv...'])},
  {id:'tix',n:'Mr. Tix',kind:'tix',spot:[19.6,27.9],int:8,
-  d:'Walks into the office after 2 AM. While he is there, touch nothing at all until he leaves.',
-  tip:'When Mr. Tix is in the office, don\'t press anything until he walks out.',
+  d:'Walks into the office after 2 AM with a loud bell. While he is there, every button you press fills his patience bar, which never goes down. Fill it and he gets you.',
+  tip:'Mr. Tix\'s patience bar never goes down. When you hear his bell, press only what you really need until he walks out.',
   spr:mk(['...kkkkkk...','...kkkkkk...','...kaaaak...','.kkkkkkkkkk.','..ssssssss..','..seksseks..','..ssssssss..','..sskkkkss..','.kkkaaaakkk.','kkkkawwakkkk','kk.kkkkkk.kk','...kk..kk...'])},
  {id:'dusty',n:'Dusty',kind:'vent',friendly:1,off:.45,home:[17.2,11.4],int:6,
   d:'Friendly vent-cleaning robot. When it reaches a grate you MUST leave that vent door open and let it into your office. It tidies up, gives you +6% power and leaves. Shut the vent on it and it snaps.',
@@ -429,7 +431,7 @@ const HOW={sprocket:'Comes down the left side. When he reaches the West Hall, fl
  bubbles:'If she is at a door, close both doors.',
  hollow:'If an empty gold suit appears in your office, turn the cameras on immediately.',
  echo:'Invisible. Follow the footsteps and listen for breathing on the left or right, then shut that door.',
- tix:'If he walks into your office, do not press anything until he leaves.'};
+ tix:'When he walks into your office (you will HEAR him), every button you press fills his patience bar, and it never goes down all night. Fill it and he gets you. Wait for him to leave if you can.'};
 CH.forEach(c=>c.how=HOW[c.id]);
 const SPRS={"battery": ["............", ".....zz.....", "..kkkkkkkk..", "..kggggggk..", "..kggggggk..", "..kggggggk..", "..kggggggk..", "..kzzzzzzk..", "..kzzzzzzk..", "..kzzzzzzk..", "..kkkkkkkk..", "............"], "doors": [".zzzzzzz....", ".zsssssz....", ".zsssssz....", ".zssssszaa..", ".zssssszaaa.", ".zsssssz.a..", ".zykykyz....", ".zsssssz..m.", ".zsssssz.mm.", ".zsssssz.mm.", ".zzzzzzz....", "............"], "cams": ["............", "..zzzzzzz...", ".zsssssssz..", ".zssssssskk.", ".zssssssskk.", ".zsssssssz..", "..zzzzzzz...", "....zz....e.", "....zz......", "..zzzzzz....", "............", "............"], "bulbs": ["....yyyy....", "...yyyyyy...", "..yyywwyyy..", "..yywwyyyy..", "..yyyyyyyy..", "...yyyyyy...", "....yyyy....", "....zzzz....", "....ssss....", "....zzzz....", ".....kk.....", "............"], "crank": ["............", ".........m..", ".........mmm", ".aaaaaaa.m..", ".ararara.m..", ".aaaaaaammm.", ".ararara....", ".aaaaaaa....", ".mmmmmmm....", "............", "............", "............"], "alarm": [".......r....", ".....r..r...", "...r..r..r..", "....r..r....", "......e.....", ".....zzz....", "....zsssz...", "....zsesz...", "....zsssz...", ".....zzz....", ".....zz.....", "...zzzzzz..."], "drink": ["....ssss....", "...gggggg...", "...gggggg...", "...gggyyg...", "...ggyygg...", "...gyyyyg...", "...ggyygg...", "...gyyggg...", "...gggggg...", "...gggggg...", "....ssss....", "............"], "clock": ["...kkkkkk...", "..kwwwwwwk..", ".kwwwkwwwwk.", ".kwwwkwwwwk.", ".kwwwkwwwwk.", ".kwwwkkkkwk.", ".kwwwwwwwwk.", ".kwwwwwwwwk.", "..kwwwwwwk..", "...kkkkkk...", "..r......r..", ".rr......rr."]};
 const SHOP=[
@@ -497,7 +499,7 @@ const LINES={1:[[1,'Phone: "Hey! Welcome to Gator Gary\'s. Night shift is easy..
  2:[[2,'"Night two. Something\'s crawling in the vents. Camera 9. Seal whichever grate it comes down."'],[11,'"Fizz gets restless if nobody checks the Arcade, cam 4. If you hear running, shut the left door!"'],[20,'"And Nibbles chews cables. He won\'t hurt you, but keep the left door shut or he eats your power."']],
  3:[[2,'"Hattie\'s awake in the Dining Hall. She only moves when nobody\'s watching. If you hear laughing, she moved."'],[11,'"There\'s a music box in Backstage. Switch to cam 2 and press W to wind it. Never let it run out."'],[20,'"Clyde the crab doesn\'t care about doors. Shine the left light on him until he scuttles off."']],
  4:[[29,'"Oh, and Dusty the vent bot is back. If it comes down a vent, LET IT IN. Don\'t close that vent on it."'],[2,'"Mimi only moves while your cameras are on. Don\'t stare at the screen all night."'],[11,'"If a TV-headed thing shows up on a camera, switch away. Fast."'],[20,'"Bubbles reaches both doors at once. When you see her, close both."']],
- 5:[[2,'"If you ever see an empty gold suit in your office, flip the cameras up right away."'],[11,'"Echo never shows on camera. Listen for footsteps and breathing at the doors."'],[20,'"And if Mr. Tix walks in... don\'t touch anything until he leaves."']],
+ 5:[[2,'"If you ever see an empty gold suit in your office, flip the cameras up right away."'],[11,'"Echo never shows on camera. Listen for footsteps and breathing at the doors."'],[20,'"And Mr. Tix... you\'ll hear him. Every button you press while he\'s there uses up his patience, and it never comes back."']],
  6:[[2,'"...This shift isn\'t on the schedule. Who let you in?"'],[12,'"And Gary... Gary isn\'t in the game any more. If he crawls onto your screen, click him. Click him a LOT. And use the flash camera, F."']]};
 
 /* ---------- map art ---------- */
@@ -636,7 +638,7 @@ function startNight(n){
 }
 function clockIn(){
  const n=S.night,lv=n===7?custom:LV[n-1],I=SV.inv;
- Object.assign(S,{state:'intro',time:0,power:100+10*SV.up.battery+(I.drink?20:0),dl:0,dr:0,ll:0,lr:0,mon:0,cam:3,v:[0,0,0],va:[0,0,0],da:[0,0],out:0,stat:0,lock:0,byOut:0,saves:0,plush:I.plush?1:0,hour:I.clock?40:50,lines:(LINES[n]||[]).slice()});
+ Object.assign(S,{state:'intro',time:0,power:100+10*SV.up.battery+(I.drink?20:0),tixBar:0,dl:0,dr:0,ll:0,lr:0,mon:0,cam:3,v:[0,0,0],va:[0,0,0],da:[0,0],out:0,stat:0,lock:0,byOut:0,saves:0,plush:I.plush?1:0,hour:I.clock?40:50,lines:(LINES[n]||[]).slice()});
  {const ch=n===7&&S.chal?CHALS.find(x=>x.id===S.chal):null;S.realGary=n===6||!!(ch&&ch.real);rgReset();RG.t=38+rand()*15}
  if(I.drink)I.drink--;if(I.plush)I.plush=0;if(I.clock)I.clock--;save();
  CH.forEach((c,i)=>{Object.assign(c,{lv:lv[i],i:0,node:'ve',st:0,lt:0,t:(c.int||5)*(1+rand()),dt:0,m:c.kind==='box'?100:0,run:0,out:0,on:0,room:null,br:0,bp:0,ctrl:null,cd:0,at:0});if(c.paths)c.path=c.paths[rand()*2|0]});
@@ -718,10 +720,11 @@ const AI={
  },
  hollow(c,dt){if(!c.on)return;if(S.mon){c.on=0;S.saves++;tone(90,.4,'sine',.1);return}c.ht-=dt;if(c.ht<=0)kill(c)},
  tix(c,dt){
-  if(c.on){c.ht-=dt;if(c.ht<=0){c.on=0;S.saves++;say('Mr. Tix tips his hat and walks out.')}return}
+  if(c.on){c.ht-=dt;c.tk=(c.tk||0)-dt;if(c.tk<=0){c.tk=1;tone(880,.06,'square',.26);later(500,()=>{if(c.on)tone(659,.06,'square',.26)})}
+   if(c.ht<=0){c.on=0;S.saves++;tone(523,.15,'square',.2);later(150,()=>tone(392,.25,'square',.2));say('Mr. Tix tips his hat and walks out.')}return}
   c.t-=dt;if(c.t>0)return;c.t=c.int*(.8+rand()*.4);
   if(S.time<S.hour*2||CHI.hollow.on||RG.on)return;
-  if(rand()*20<c.lv*.5){c.on=1;c.ht=6;tone(55,1.2,'sawtooth',.15);say('Mr. Tix is standing in your office. Don\'t touch ANYTHING until he leaves.')}
+  if(rand()*20<c.lv*.5){c.on=1;c.ht=6;c.tk=1.2;tixArrive();say(`MR. TIX IS IN YOUR OFFICE! Every button you press fills his patience bar (${Math.round(S.tixBar||0)}%), and it never goes down.`)}
  }
 };
 function update(dt){
@@ -744,7 +747,10 @@ function pauseGame(){if(S.state!=='play'||S.vs)return;S.state='paused';humOff();
 function exitPrompt(){if(S.state==='play'&&!S.vs){S.state='paused';humOff();updBtns()}if(S.state!=='paused')return;
  showOv(`<div class="panel"><h2 class="dead">Quit this night?<span>${S.night===7?'Custom night':'Night '+S.night} · ${clock()}</span></h2><p>You'll go back to the title screen. This night won't be paid, and one-night shop items already used stay used.</p><div class="row"><button class="big" data-go="resume">Keep playing</button><button data-go="quit">Quit to title</button></div></div>`)}
 function resumeGame(){if(S.state!=='paused')return;S.state='play';$('ov').hidden=true;humOn();if(S.out)musicBox();updBtns()}
-function tixCheck(){const x=CHI.tix;if(x.lv&&x.on){kill(x);return true}return false}
+function tixCheck(){const x=CHI.tix;if(!(x.lv&&x.on))return false;S.tixBar=Math.min(100,(S.tixBar||0)+14+x.lv*.5);tixPunch();
+ if(S.tixBar>=100){kill(x);return true}say(`Mr. Tix punches your ticket. Patience ${Math.round(S.tixBar)}% (it never goes down).`);return false}
+function tixPunch(){tone(1568,.08,'square',.24);tone(196,.2,'square',.26);noise(.09,.35,0,2400)}
+function tixArrive(){for(let i=0;i<10;i++)later(i*85,()=>tone(i%2?1318:1046,.08,'square',.3));later(900,()=>{tone(98,1,'sawtooth',.32,0,-30);tone(147,1,'square',.18,0,-40);noise(.35,.45,0,500)})}
 function act(a){
  if(S.state!=='play'||S.out)return;initAudio();
  if(tixCheck())return;
@@ -868,14 +874,14 @@ function hud(){
  const p=Math.ceil(S.power),u=calm()||S.out?0:usage(),pop=CHI.pop,showPop=!calm()&&pop.lv>0;
  const v=S.out?'NO POWER':S.lock>0?`CAMERAS REBOOTING ${Math.ceil(S.lock)}s`:S.mon?`CAM ${S.cam} · ${NAME(camRoom())}`:'Cams off';
  const el=Math.min(S.time,S.hour*6),hs=Math.ceil(S.hour-(el%S.hour))||S.hour,left=Math.ceil(S.hour*6-el),pm=Math.ceil(pop.m||0);
- const key=[SV.money,S.night,S.cheat,clock(),p,u,v,hs,left,showPop,pm,pop.out,S.vs,S.lives,S.state].join('|');if(key===hudKey)return;hudKey=key;
+ const key=[SV.money,Math.round(S.tixBar||0),CHI.tix.on,S.night,S.cheat,clock(),p,u,v,hs,left,showPop,pm,pop.out,S.vs,S.lives,S.state].join('|');if(key===hudKey)return;hudKey=key;
  $('hn').textContent=nightName(S.night);$('hc').textContent=clock();$('hp').textContent=p+'%';
  $('hb').style.width=Math.min(100,p)+'%';$('hb').style.background=p>40?'var(--g)':p>15?'var(--y)':'var(--r)';
  const cls=u>=6?'u x':u>=4?'u h':'u';$('hu').innerHTML=[0,1,2,3,4,5,6,7,8].map(i=>`<span class="${i<u?cls:''}"></span>`).join('');
  $('hv').textContent=v;$('pMoney').textContent='$'+SV.money;
  $('hs').textContent=Math.floor(S.time/S.hour)>=5?left+'s to 6 AM':hs+'s';$('hh').style.width=(100*(1-(el%S.hour)/S.hour))+'%';$('hl').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
  $('hud').classList.toggle('vs',!!S.vs&&S.state!=='title');$('hlv').textContent='♥'.repeat(S.lives|0)+'♡'.repeat(Math.max(0,3-(S.lives|0)));
- $('hud').classList.toggle('pop',showPop);$('hm').textContent=pop.out?'EMPTY':pm+'%';$('hmb').style.width=pm+'%';$('hmb').style.background=pm>50?'var(--g)':pm>25?'var(--y)':'var(--r)';$('hmw').classList.toggle('low',pm<=25);
+ $('hud').classList.toggle('pop',showPop);{const tx=CHI.tix,tb=Math.round(S.tixBar||0);$('hud').classList.toggle('tix',!calm()&&!!tx.lv);$('htx').textContent=tb+'%'+(tx.on?' · HE IS HERE':'');$('htb').style.width=tb+'%';$('htw').classList.toggle('hot',!!tx.on)}$('hm').textContent=pop.out?'EMPTY':pm+'%';$('hmb').style.width=pm+'%';$('hmb').style.background=pm>50?'var(--g)':pm>25?'var(--y)':'var(--r)';$('hmw').classList.toggle('low',pm<=25);
  updBtns();
 }
 
@@ -924,7 +930,7 @@ function render(now){
   if(c.kind==='run'){if(cam&&cr==='arcade'&&!c.run){sprite(c,c.home);meter(c.home,c.m/100,c.m>66?'#ff3b3b':'#ff9a2e')}return}
   if(c.kind==='box'){if(cam&&cr==='backstage'){if(!c.out&&c.m<50)sprite(c,[c.home[0],c.home[1]-.6*(1-c.m/50)]);meter(c.home,c.m/100,c.m>50?'#7cff6b':c.m>25?'#ffd84a':'#ff3b3b')}return}
   if(c.kind==='stan'){if(c.room&&cam&&cr===c.room){const [x,y,w,h]=camRects(c.room)[0];sprite(c,[x+w/2,y+h/2+.4],rand()*4-2);meter([x+w/2,y+h/2+.4],c.seen/1.5,'#ff3b3b')}return}
-  if(c.kind==='hollow'||c.kind==='tix'){if(c.on)sprite(c,c.spot,c.kind==='hollow'&&rand()<.2?1:0);return}
+  if(c.kind==='hollow'||c.kind==='tix'){if(c.on){sprite(c,c.spot,c.kind==='hollow'&&rand()<.2?1:0);if(c.kind==='tix')meter(c.spot,(S.tixBar||0)/100,'#ff3b3b')}return}
   if(c.invis)return;
   const loc=c.path[c.i];
   if(loc==='bdoor'){if(!out&&S.ll)sprite(c,DOORSPOT.wdoor);if(!out&&S.lr)sprite(c,DOORSPOT.edoor);return}
@@ -1045,7 +1051,7 @@ function startMatch(){const m=VS.meta,me=VS.players[FB.uid]||{};initAudio();
 function vsGuardStart(m){
  S.vs=1;VS.savedUp=SV.up;SV.up={battery:0,doors:0,cams:0,bulbs:0,crank:0,alarm:0};
  const L=VS_AIL[m.ai|0],lv=L==null?null:LV[L];
- Object.assign(S,{state:'intro',night:8,time:0,power:100,dl:0,dr:0,ll:0,lr:0,mon:0,cam:3,v:[0,0,0],va:[0,0,0],da:[0,0],out:0,stat:0,lock:0,byOut:0,saves:0,plush:0,hour:50,lines:[],lives:3,safe:0,catches:[],coins:[],coinT:8,coinsGot:0});
+ Object.assign(S,{state:'intro',night:8,time:0,power:100,dl:0,dr:0,ll:0,lr:0,mon:0,cam:3,v:[0,0,0],va:[0,0,0],da:[0,0],out:0,stat:0,lock:0,byOut:0,saves:0,plush:0,hour:50,lines:[],tixBar:0,lives:3,safe:0,catches:[],coins:[],coinT:8,coinsGot:0});
  CH.forEach((c,i)=>{Object.assign(c,{lv:lv?lv[i]:0,ctrl:(m.ctrl||{})[c.id]||null,i:0,node:'ve',st:0,lt:0,t:(c.int||5)*(1+rand()),dt:0,m:c.kind==='box'?100:0,run:0,out:0,on:0,room:null,br:0,bp:0,cd:0,at:0});if(c.paths)c.path=c.paths[0];if(c.ctrl)c.lv=1});
  const foes=CH.filter(c=>c.ctrl).map(c=>c.n).join(', ');
  showOv(`<div class="panel"><h2>Versus<span>You are the night guard</span></h2><p>Players controlling ${esc(foes)} are coming for you. Survive until 6 AM. You have <b>3 lives</b>: each catch costs one and gives you 4 seconds of safety.</p><p class="small">No generator tonight. Power coins (+5%) appear in random rooms. Find them on the cameras and click them on the map. A chime tells you a new one has appeared.</p></div>`,1);updBtns();
