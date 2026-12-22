@@ -29,7 +29,7 @@ const DOORSPOT={wdoor:[9.4,27],edoor:[23.6,27]};
 const isDoor=l=>l.endsWith('door');
 
 const PAL={k:'#0b0710',w:'#ffffff',g:'#4fbf4a',d:'#2c7a2f',y:'#ffd84a',r:'#e0393e',o:'#ff9a2e',h:'#d8761a',s:'#a9b3c2',z:'#6c7686',b:'#3d7bff',n:'#1f3f99',i:'#ff6fb5',j:'#c2407f',e:'#ff2a2a',c:'#2fd3c4',f:'#1a8a80',a:'#d9a93a',m:'#8a6a1a',u:'#8a5a3a',v:'#2a2440'};
-function mk(rows){const c=document.createElement('canvas');c.width=12;c.height=12;const x=c.getContext('2d');rows.forEach((r,j)=>{[...r.padEnd(12,'.').slice(0,12)].forEach((ch,i)=>{if(PAL[ch]){x.fillStyle=PAL[ch];x.fillRect(i,j,1,1)}})});return c}
+function mk(rows){const c=document.createElement('canvas');c.width=12;c.height=12;const x=c.getContext('2d');rows.forEach((r,j)=>{[...r.padEnd(12,'.').slice(0,12)].forEach((ch,i)=>{if(PAL[ch]){x.fillStyle=PAL[ch];x.fillRect(i,j,1,1)}})});c.rows=rows;return c}
 const CH=[
  {id:'sprocket',n:'Sprocket',kind:'path',home:[14,2.4],int:5,
   d:'Blue robot pup. Leaves the stage and works down the left side to the West Hall door. Shut him out and he goes all the way back to the stage.',
@@ -171,11 +171,11 @@ function chalArt(ch){if(ARTC[ch.id])return ARTC[ch.id];
  for(let k=0;k<700;k++){g.fillStyle=`rgba(255,255,255,${Math.random()*.12})`;g.fillRect(Math.random()*320|0,Math.random()*200|0,1,1)}
  return ARTC[ch.id]=c.toDataURL()}
 let SVRAW=null;
-const SV={money:0,up:{battery:0,doors:0,cams:0,bulbs:0,crank:0,alarm:0},inv:{drink:0,plush:0,clock:0},beat6:0,cos:{owned:[],eq:''},stats:{won:0,deaths:0,earned:0,calls:0,pushes:0,dusty:0,rg:0,coins:0,by:{}},ach:[],files:[],look:{outfit:'classic',owned:['classic'],decor:[],on:[]}};
+const SV={money:0,up:{battery:0,doors:0,cams:0,bulbs:0,crank:0,alarm:0},inv:{drink:0,plush:0,clock:0},beat6:0,top:0,cos:{owned:[],eq:''},stats:{won:0,deaths:0,earned:0,calls:0,pushes:0,dusty:0,rg:0,coins:0,by:{}},ach:[],files:[],look:{outfit:'classic',owned:['classic'],decor:[],on:[]}};
 try{const s=JSON.parse(localStorage.getItem('ggns-save'));if(s){SV.money=Math.max(0,Math.floor(+s.money||0));
  for(const k in SV.up)SV.up[k]=Math.max(0,Math.min(SHOP.find(x=>x.id===k).max,Math.floor(+(s.up||{})[k]||0)));
  for(const k in SV.inv)SV.inv[k]=Math.max(0,Math.min(SHOP.find(x=>x.id===k).max,Math.floor(+(s.inv||{})[k]||0)));
- SV.beat6=s.beat6?1:0;SVRAW=s;const co=s.cos||{};SV.cos.owned=(Array.isArray(co.owned)?co.owned:[]).filter((id,i,a)=>COS.some(c=>c.id===id)&&a.indexOf(id)===i);SV.cos.eq=SV.cos.owned.includes(co.eq)?co.eq:''}}catch(e){}
+ SV.beat6=s.beat6?1:0;SV.top=Math.max(0,Math.min(6,Math.floor(+s.top||0)));SVRAW=s;const co=s.cos||{};SV.cos.owned=(Array.isArray(co.owned)?co.owned:[]).filter((id,i,a)=>COS.some(c=>c.id===id)&&a.indexOf(id)===i);SV.cos.eq=SV.cos.owned.includes(co.eq)?co.eq:''}}catch(e){}
 function save(){try{localStorage.setItem('ggns-save',JSON.stringify(SV))}catch(e){}}
 const own=it=>it.perm?SV.up[it.id]:SV.inv[it.id];
 const CLY=()=>SV.up.bulbs?.75:1.5;
@@ -505,7 +505,14 @@ function buy(id){const it=SHOP.find(x=>x.id===id);if(!it)return;const o=own(it);
 function shopFrom(){const st=S.state,n=S.night;return st==='note'||st==='dead'?n:st==='win'?(n===7?7:n<6?n+1:0):0}
 function showOv(h,nf){{const cp=$('caps');if(cp)cp.textContent=''}const o=$('ov');o.innerHTML=h;o.hidden=false;if(!nf)o.scrollTop=0;o.querySelectorAll('canvas[data-i]').forEach(k=>k.getContext('2d').drawImage(CH[+k.dataset.i].spr,0,0));o.querySelectorAll('canvas[data-c]').forEach(k=>{const [kind,id]=k.dataset.c.split(':');cosArt(k,kind,id)});o.querySelectorAll('canvas[data-s]').forEach(k=>{const it=SHOP.find(x=>x.id===k.dataset.s);if(it)k.getContext('2d').drawImage(it.spr,0,0)});const b=o.querySelector('button');if(b&&!nf)b.focus({preventScroll:true})}
 function title(){S.state='title';S.cheat=0;S.chal=null;rgReset();updBtns();
- showOv(`<div class="panel"><h2>Some Nights in the Office<span>A night shift at Gator Gary's</span></h2><p>Sixteen animatronics. Watch the cameras, light the halls, seal the vents, and make it to 6 AM without running out of power.</p><div class="row"><button class="big" data-go="new">Start Night 1</button>${best>1?`<button class="big" data-go="cont">Continue Night ${best}</button>`:''}${SV.beat6?'<button data-go="custom">Custom night</button>':''}<button data-go="shop">Shop ($${SV.money})</button><button data-go="vs">Versus (online)</button></div><p class="small">A/D doors · Q/E lights · Z/X/C vents · W wind · Space cameras · 1–9 rooms</p><div class="row"><button data-go="stats">Stats and achievements</button><button data-go="settings">Settings</button></div><p><button class="tiny" data-go="cheat">Test menu (cheats)</button></p></div>`)}
+ showOv(`<div class="panel"><h2>Some Nights in the Office<span>A night shift at Gator Gary's</span></h2><p>Sixteen animatronics. Watch the cameras, light the halls, seal the vents, and make it to 6 AM without running out of power.</p><div class="row">${best>1||SV.beat6||SV.top>1?`<button class="big" data-go="cont">${best>1?'Continue Night '+best:'Start Night 1'}</button><button data-go="nights">Choose a night</button>${best>1?'<button data-go="reset">Restart from Night 1</button>':''}`:'<button class="big" data-go="new">Start Night 1</button>'}${SV.beat6?'<button data-go="custom">Custom night</button>':''}<button data-go="shop">Shop ($${SV.money})</button><button data-go="vs">Versus (online)</button></div><p class="small">A/D doors · Q/E lights · Z/X/C vents · W wind · Space cameras · 1–9 rooms</p><div class="row"><button data-go="stats">Stats and achievements</button><button data-go="settings">Settings</button></div><p><button class="tiny" data-go="cheat">Test menu (cheats)</button></p></div>`)}
+const NIGHTNOTE=['Sprocket, Penny and Gary. A gentle start.','Tangles, Fizz and Nibbles join in.','Hattie, Pop and Clyde wake up.','Mimi, Stan, Bubbles and Dusty arrive.','Hollow, Echo and Mr. Tix. Everyone is awake.','The final night. Something else is coming.'];
+function nightsPanel(){S.state='title';updBtns();const top=SV.beat6?6:Math.max(best,Math.min(6,SV.top|0));
+ showOv(`<div class="panel wide"><h2>Choose a night<span>Replay any night you have reached</span></h2><p class="small">Replays pay hazard pay as usual and can still unlock achievements. Your progress (Continue Night ${best}) stays where it is.</p>
+ <div class="nights">${[1,2,3,4,5,6].map(n=>{const open=n<=top,done=n<best||(n===6&&SV.beat6);return`<button data-go="night-${n}"${open?'':' disabled'} class="nbtn${done?' done':''}"><b>Night ${n}</b><span>${open?NIGHTNOTE[n-1]:'Locked: survive Night '+(n-1)+' first.'}</span>${done?'<i>Survived</i>':n===best&&open?'<i>Up next</i>':''}</button>`}).join('')}</div>
+ <div class="row"><button data-go="title">Back</button></div></div>`,1)}
+function resetPanel(){S.state='title';updBtns();
+ showOv(`<div class="panel"><h2>Restart from Night 1?<span>Start the story over</span></h2><p>Your progress goes back to Night 1, so <b>Continue</b> will start there again.</p><p class="small">You keep your money, upgrades, cosmetics, achievements, stats, story files and Custom Night access. You can still replay any night from <b>Choose a night</b>.</p><div class="row"><button class="big" data-go="reset-yes">Yes, start at Night 1</button><button data-go="title">Cancel</button></div></div>`,1)}
 function customPanel(){S.state='title';updBtns();
  const cur=S.chal?CHALS.find(x=>x.id===S.chal):null;
  showOv(`<div class="panel wide"><h2>Custom night<span>Beat a challenge to win a profile badge, or build your own lineup</span></h2>${S.cheat?'<p class="small">Test run: challenges give no rewards.</p>':''}
@@ -517,12 +524,13 @@ function saveCustom(){try{localStorage.setItem('ggns-custom',JSON.stringify(cust
 $('ov').addEventListener('input',e=>{const sk=e.target.dataset.set;if(sk){SET[sk]=+e.target.value;e.target.style.setProperty('--p',e.target.value+'%');$('sv-'+sk).textContent=e.target.value+'%';applyVol();saveSet();return}const k=e.target.dataset.k;if(k==null)return;custom[+k]=+e.target.value;$('cv'+k).textContent=e.target.value;saveCustom();
  if(S.chal){S.chal=null;document.querySelectorAll('.chal.on').forEach(b=>b.classList.remove('on'));const sb=$('cstartBtn');if(sb)sb.textContent='Start custom night'}});
 $('ov').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const v=g.dataset.go;
- if(v==='new')startNight(1);else if(v==='cont')startNight(best);else if(v==='next')startNight(S.night+1);else if(v==='retry')startNight(S.night);
+ if(v==='nights')nightsPanel();else if(v==='reset')resetPanel();else if(v==='reset-yes'){SV.top=Math.max(SV.top|0,best);save();best=1;try{localStorage.setItem('ggns-night',1)}catch(e){}startNight(1)}
+ else if(v==='new')startNight(1);else if(v==='cont')startNight(best);else if(v==='next')startNight(S.night+1);else if(v==='retry')startNight(S.night);
  else if(v==='custom'){if(SV.beat6||S.cheat)customPanel();else title()}else if(v==='cstart')startNight(7);
  else if(v==='clockin')clockIn();else if(v==='shop')shop(shopFrom());
  else if(v==='pf-save')pfSave();else if(v==='pf-cancel')pfBack();else if(v.startsWith('av-')&&CHI[v.slice(3)]){PF.sel=v.slice(3);document.querySelectorAll('.avs button').forEach(b=>b.classList.toggle('on',b.dataset.go===v))}
  else if(v==='settings')settingsPanel();else if(v==='set-back'){if(S.state==='paused')pauseMenu();else title()}
- else if(v==='set-cap'){SET.cap^=1;saveSet();settingsPanel()}else if(v==='set-test'){initAudio();applyVol();tone(660,.15,'square',.12);later(160,()=>tone(880,.2,'square',.12));later(400,()=>tone(196,.6,'sine',.12,0,0,amb))}
+ else if(v==='set-cap'){SET.cap^=1;saveSet();settingsPanel()}else if(v==='set-icons'){SET.icons^=1;saveSet();settingsPanel()}else if(v==='set-anim'){SET.anim^=1;saveSet();settingsPanel()}else if(v==='set-test'){initAudio();applyVol();tone(660,.15,'square',.12);later(160,()=>tone(880,.2,'square',.12));later(400,()=>tone(196,.6,'sine',.12,0,0,amb))}
  else if(v==='stats')statsPanel();else if(v==='file-skip'){clearInterval(typeT);const f=FILES.find(x=>x.id===(fileBack&&fileBack.id));if(f){$('ptext').textContent=f.t;g.hidden=true}}
  else if(v.startsWith('file-')&&v!=='file-back'){const from=g.dataset.from||'stats';filePanel(v.slice(5),{from,id:v.slice(5)})}
  else if(v==='file-back'){clearInterval(typeT);if(fileBack&&fileBack.from==='win'&&S.lastWin){$('ov').innerHTML=S.lastWin;$('ov').querySelectorAll('canvas[data-i]').forEach(k=>k.getContext('2d').drawImage(CH[+k.dataset.i].spr,0,0))}else statsPanel()}
@@ -548,14 +556,19 @@ addEventListener('keydown',e=>{
  if(e.key==='Enter'&&e.target&&e.target.id==='pfName'){e.preventDefault();pfSave();return}
  if(!$('ov').hidden&&e.target.closest&&e.target.closest('#ov'))return;
  if(S.vs===2&&S.state==='watch'){const K={w:'W',arrowup:'W',s:'S',arrowdown:'S',' ':'Space',a:'A',arrowleft:'A',d:'D',arrowright:'D','1':'1','2':'2','3':'3'}[e.key.toLowerCase()];if(K){e.preventDefault();animSend((VS.ops||[]).find(o=>o.key===K&&o.en))}return}
+ if(e.key.toLowerCase()==='m'&&!(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))&&(S.state==='play'||S.state==='paused')&&S.vs!==2&&S.vs!==3){e.preventDefault();SET.icons^=1;saveSet();say(SET.icons?'Map icons on. Click them to use doors, lights, vents and cameras.':'Map icons off. Press M to bring them back.');return}
  if(e.key.toLowerCase()==='f'&&S.state==='play'&&S.realGary){e.preventDefault();flashCam();return}
  const k=e.key.toLowerCase(),m={a:'dl',d:'dr',q:'ll',e:'lr',' ':'mon',s:'mon',z:'v0',x:'v1',c:'v2',w:'wind'};
  if(m[k]&&S.state==='play'){e.preventDefault();act(m[k])}
  else if(/^[1-9]$/.test(k)&&S.state==='play')setCam(+k);
 });
 const inR=(x,y,[rx,ry,rw,rh])=>x>=rx&&x<rx+rw&&y>=ry&&y<ry+rh;
+function iconAt(x,y){if(!SET.icons||S.state!=='play'||S.vs>=2)return -1;return iconList().findIndex(o=>Math.abs(o.x-x)<.62&&Math.abs(o.y-y)<.62)}
+cv.addEventListener('pointermove',e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*C,y=(e.clientY-b.top)/b.height*R;iconHover=iconAt(x,y);cv.style.cursor=iconHover>=0?'pointer':''});
+cv.addEventListener('pointerleave',()=>{iconHover=-1;cv.style.cursor=''});
 cv.addEventListener('pointerdown',e=>{
  if(S.state!=='play')return;const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*C,y=(e.clientY-b.top)/b.height*R;
+ {const k=iconAt(x,y);if(k>=0){e.preventDefault();return act(iconList()[k].a)}}
  if(S.vs===1&&S.mon&&!S.out){const k=(S.coins||[]).findIndex(o=>o.room===camRoom()&&Math.hypot(o.x-x,o.y-y)<1);if(k>=0)return grabCoin(k)}
  if(inR(x,y,[10,26,1,2]))return act('dl');if(inR(x,y,[22,26,1,2]))return act('dr');
  for(let k=0;k<3;k++)if(inR(x,y,[SHAFT[k],21,2,2]))return act('v'+k);
@@ -594,7 +607,46 @@ function darkness(alpha,holes,office,flick){
  holes.forEach(([x,y,w,h,a])=>{dx.fillStyle=`rgba(0,0,0,${a})`;dx.fillRect(t(x),t(y),t(w),t(h))});
  cx.drawImage(dk,0,0);
 }
-function sprite(c,[x,y],j=0){x=t(x);y=t(y);cx.fillStyle='rgba(0,0,0,.45)';cx.fillRect(x-9,y+9,18,4);cx.drawImage(c.spr,Math.round(x-12+j),Math.round(y-12),24,24)}
+/* ---------- character animation ---------- */
+const ASTY={sprocket:'hop',penny:'hop',fizz:'hop',nibbles:'hop',dusty:'hop',gary:'snap',clyde:'snap',tix:'snap',hattie:'sway',bubbles:'sway',mimi:'sway',tangles:'sway',hollow:'float',echo:'float',stan:'glitch',pop:'glitch'};
+const EYEROWS={echo:[3],dusty:[3,4],clyde:[2]};
+function mkBlink(c){const rows=c.spr.rows;if(!rows||c.id==='stan'||c.id==='hollow')return null;const R=rows.map(r=>[...r.padEnd(12,'.')]);let hit=0;
+ const body=r=>{const n={};r.forEach(ch=>{if(!'.kwe'.includes(ch))n[ch]=(n[ch]|0)+1});return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||'k'};
+ if(EYEROWS[c.id]){const er=EYEROWS[c.id],last=er[er.length-1];er.forEach(j=>{const b=body(R[j]);R[j]=R[j].map((ch,i)=>{if(ch!=='w'&&!(ch==='k'&&R[j][i-1]==='w'))return ch;hit=1;return j===last?'k':b})})}
+ else for(let j=0;j<7&&j<R.length;j++){const r=R[j],eye=new Set();r.forEach((ch,i)=>{if(ch==='e'&&('wk'.includes(r[i-1])||'wk'.includes(r[i+1]))){eye.add(i);if('wk'.includes(r[i-1]))eye.add(i-1);if('wk'.includes(r[i+1]))eye.add(i+1)}});
+  if(eye.size){hit=1;eye.forEach(i=>r[i]='k')}}
+ return hit?mk(R.map(r=>r.join(''))):null}
+CH.forEach((c,i)=>{c._ix=i;c.blk=mkBlink(c)});
+const RMOT=matchMedia('(prefers-reduced-motion: reduce)');
+const animOn=()=>SET.anim&&!RMOT.matches;
+/* returns a pose for character c at time tm (seconds) */
+function pose(c,tm,mvT){const ph=(c._ix|0)*1.7,st=ASTY[c.id]||'hop',P={dx:0,dy:0,rot:0,sx:1,sy:1,a:1,img:c.spr,ghost:0};
+ if(c.blk&&((tm+ph*.37)%4.2)<.14)P.img=c.blk;
+ if(!animOn())return P;
+ if(st==='hop'){const b=Math.abs(Math.sin(tm*3.2+ph));P.dy=-b*.07;P.sy=1-.06*(1-b)*(1-b);P.sx=1+.04*(1-b)*(1-b)}
+ else if(st==='sway'){P.rot=Math.sin(tm*1.7+ph)*.08;P.sy=1+.03*Math.sin(tm*3.4+ph)}
+ else if(st==='snap'){const k=(tm+ph)%2.6;P.sy=1+.035*Math.sin(tm*2.2+ph);if(k<.18){P.sy=.9;P.sx=1.08}else if(k<.3){P.sy=1.07;P.sx=.96}}
+ else if(st==='float'){P.dy=Math.sin(tm*1.3+ph)*.06;P.a=.72+.28*Math.sin(tm*.8+ph)}
+ else if(st==='glitch'){const g=Math.sin(tm*11.3+ph*5)*Math.sin(tm*3.1+ph);if(g>.85){P.dx=(g>.93?1:-1)*.08;P.ghost=1}P.sy=1+.02*Math.sin(tm*4+ph)}
+ if(mvT!=null){const k=(tm-mvT)/.4;if(k>=0&&k<1){P.dy-=Math.sin(k*Math.PI)*.28;P.rot+=Math.sin(k*Math.PI)*.14*((c._ix|0)%2?1:-1)}}
+ return P}
+/* draw pose into context g: bottom-centre anchored at (x,y), size sz px */
+function drawPose(g,P,x,y,sz){g.save();g.globalAlpha=P.a;g.translate(x+P.dx*sz,y+P.dy*sz);if(P.rot)g.rotate(P.rot);g.scale(P.sx,P.sy);
+ if(P.ghost){g.globalAlpha=P.a*.45;g.filter='hue-rotate(160deg)';g.drawImage(P.img,-sz/2-sz/12,-sz,sz,sz);g.filter='none';g.globalAlpha=P.a}
+ g.drawImage(P.img,-sz/2,-sz,sz,sz);g.restore()}
+function sprite(c,[x,y],j=0){x=t(x);y=t(y);const tm=performance.now()/1000;
+ const key=Math.round(x/4)+','+Math.round(y/4);if(c._pk!=null&&c._pk!==key)c._mv=tm;c._pk=key;
+ const P=c.spr?pose(c,tm,c._mv):null;const lift=P?Math.max(0,-P.dy):0;
+ cx.fillStyle='rgba(0,0,0,.45)';cx.fillRect(x-9+lift*20,y+9,18-lift*40,4);
+ if(!P||!c._ix&&c._ix!==0){cx.drawImage(c.spr,Math.round(x-12+j),Math.round(y-12),24,24);return}
+ cx.imageSmoothingEnabled=false;drawPose(cx,P,Math.round(x+j),Math.round(y+12),24)}
+/* roster cards, note cards, lobby pickers: animated portraits */
+const ANIMSEL='.card canvas[data-i],.wc canvas[data-i],.ih canvas[data-i],.roles canvas[data-i],.cn canvas[data-i],.pav canvas[data-i],.avs canvas[data-i]';
+let portT=0;
+function portraits(now){if(now-portT<33)return;portT=now;const tm=now/1000;
+ document.querySelectorAll(ANIMSEL).forEach(k=>{if(!k.offsetParent)return;const c=CH[+k.dataset.i];if(!c)return;
+  if(k.width!==48){k.width=48;k.height=48}const g=k.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,48,48);
+  const P=pose(c,tm,k.matches(':hover')?(k._hv=k._hv||tm):(k._hv=0,null));if(k._hv&&tm-k._hv>.4)k._hv=tm;drawPose(g,P,24,46,44)})}
 function meter([x,y],f,col){x=t(x);y=t(y);R2(x-14,y-20,28,5,'#0a0710',cx);R2(x-13,y-19,Math.max(0,Math.min(1,f))*26,3,col,cx)}
 function shutter(x,y,w,h,a,vert){
  if(a<=.02)return;
@@ -613,8 +665,32 @@ function guard(now){const x=t(16.5),y=t(27.4)+Math.round(Math.sin(now*2)*.6);
  R2(x-4,y-8,8,7,'#e8b48a',cx);R2(x-4,y-9,8,5,oc[1],cx);R2(x-3,y-11,6,2,oc[2],cx);R2(x-1,y-7,2,2,'#ffd84a',cx);
  if(S.mon&&!S.out){R2(t(14.5)+2,t(24.9)+2,12,8,'#7cff6b',cx);R2(t(16.8)+2,t(24.9)+2,12,8,'#3fa83a',cx)}decorAll(now)}
 function label(txt,x,y){cx.font='8px "Press Start 2P"';cx.textAlign='left';cx.textBaseline='top';cx.fillStyle='rgba(10,40,12,.9)';cx.fillRect(x,y,cx.measureText(txt).width+4,11);cx.fillStyle='#7cff6b';cx.fillText(txt,x+2,y+2)}
+function iconList(){const L=[
+ {a:'dl',x:11.75,y:26.35,k:'door',on:S.dl},{a:'ll',x:11.75,y:28.45,k:'light',on:S.ll},
+ {a:'dr',x:21.25,y:26.35,k:'door',on:S.dr},{a:'lr',x:21.25,y:28.45,k:'light',on:S.lr},
+ {a:'v0',x:13,y:23.75,k:'vent',on:S.v[0]},{a:'v1',x:17,y:23.75,k:'vent',on:S.v[1]},{a:'v2',x:21,y:23.75,k:'vent',on:S.v[2]},
+ {a:'mon',x:16.5,y:29.25,k:'cam',on:S.mon}];
+ const pop=CHI.pop;if(!calm()&&pop.lv&&!pop.out&&S.mon&&S.cam===2){const [x,y,w,h]=ROOMS.backstage.r;L.push({a:'wind',x:x+w/2,y:y+h-.8,k:'wind',on:0})}
+ return L}
+let iconHover=-1;
+function drawIcons(now){if(!SET.icons||S.state!=='play'||S.vs>=2)return;const out=S.out;
+ iconList().forEach((o,k)=>{const x=Math.round(t(o.x)),y=Math.round(t(o.y)),hv=k===iconHover;cx.save();cx.globalAlpha=out?.35:1;
+  const col=o.on?(o.k==='light'?'#ffd84a':o.k==='cam'?'#7cff6b':'#ff3b3b'):o.k==='wind'?'#ffd84a':'#b9a8d8';
+  cx.fillStyle='rgba(8,5,12,.82)';cx.fillRect(x-9,y-9,18,18);cx.fillStyle=hv?'#ffffff':col;
+  cx.fillRect(x-9,y-9,18,1);cx.fillRect(x-9,y+8,18,1);cx.fillRect(x-9,y-9,1,18);cx.fillRect(x+8,y-9,1,18);
+  if(o.on){cx.fillStyle=col+'33';cx.fillRect(x-8,y-8,16,16)}
+  cx.fillStyle=col;const f=(a,b,w,h)=>cx.fillRect(x+a,y+b,w,h);
+  if(o.k==='door'){if(o.on){f(-5,-6,10,12);cx.fillStyle='#08050c';for(let i=-4;i<6;i+=3)f(-5,i,10,1)}else{f(-5,-6,10,1);f(-5,-6,1,12);f(4,-6,1,12);f(-5,5,10,1);f(1,0,2,2)}}
+  else if(o.k==='light'){f(-3,-6,6,1);f(-4,-5,8,6);f(-2,1,4,1);f(-2,3,4,2);if(o.on){f(-7,-3,2,1);f(5,-3,2,1);f(-6,-7,1,2);f(5,-7,1,2)}else{cx.fillStyle='#08050c';f(-2,-4,4,4)}}
+  else if(o.k==='vent'){f(-6,-5,12,1);f(-6,4,12,1);f(-6,-5,1,10);f(5,-5,1,10);for(let i=-3;i<4;i+=2)f(-4,i,8,1);if(o.on){f(-6,-1,12,2)}}
+  else if(o.k==='cam'){f(-6,-3,9,7);f(3,-2,3,5);f(-4,-5,3,2);cx.fillStyle='#08050c';f(-3,-1,3,3);if(o.on&&Math.sin(now*6)>0){cx.fillStyle='#ff3b3b';f(1,-2,1,1)}}
+  else if(o.k==='wind'){f(-1,-6,2,9);f(-5,-6,10,2);f(-5,-6,2,5);f(3,-6,2,5);f(-3,3,6,3)}
+  cx.restore()});
+ if(!S.mon)for(const n in CAMS){const [x,y]=camRects(CAMS[n])[0];label('▣'+n,t(x)+1,t(y)+1)}}
 function render(now){
  if(S.vs>=2&&S.state==='watch')return renderAnim(now);
+ render0(now);drawIcons(now)}
+function render0(now){
  cx.imageSmoothingEnabled=false;cx.drawImage(base,0,0);fixtures();guard(now);
  if(['title','win','dead','note','shop','vsover'].includes(S.state)){
   darkness(.82,[[11,1,11,5,.85],[1,1,2,4,.6],[23,3,6,4,.6],[15,11,3,2,.6],[4,9,4,4,.6],[5,1,5,4,.6],[7,18,3,3,.6],[26,17,3,4,.6]],1,.95);
@@ -656,7 +732,7 @@ function render(now){
  if(!out&&S.power<10&&rand()<.05){cx.fillStyle='rgba(0,0,0,.6)';cx.fillRect(0,0,W,H)}
 }
 let last=performance.now();
-function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(!document.hidden)update(dt);render(now/1000);hud();requestAnimationFrame(frame)}
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(!document.hidden)update(dt);render(now/1000);hud();if(!document.hidden)portraits(now);requestAnimationFrame(frame)}
 
 /* ---------- cast cards ---------- */
 const firstNight=i=>{for(let n=0;n<LV.length;n++)if(LV[n][i])return n+1;return 7};
@@ -1003,8 +1079,8 @@ $('realGary').addEventListener('pointerdown',rgHit);
 $('pauseBtn').addEventListener('click',()=>S.state==='paused'?resumeGame():pauseGame());$('exitBtn').addEventListener('click',exitPrompt);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.state==='play'&&!S.vs)pauseGame()});$('flashCam').addEventListener('click',flashCam);
 /* ---------- settings: volume + captions ---------- */
-const SET={vol:80,sfx:100,amb:100,cap:1};
-try{const v=JSON.parse(localStorage.getItem('ggns-settings'));if(v){for(const k of['vol','sfx','amb'])if(v[k]!=null)SET[k]=Math.max(0,Math.min(100,+v[k]||0));SET.cap=v.cap===0?0:1}}catch(e){}
+const SET={vol:80,sfx:100,amb:100,cap:1,icons:1,anim:1};
+try{const v=JSON.parse(localStorage.getItem('ggns-settings'));if(v){for(const k of['vol','sfx','amb'])if(v[k]!=null)SET[k]=Math.max(0,Math.min(100,+v[k]||0));SET.cap=v.cap===0?0:1;SET.icons=v.icons===0?0:1;SET.anim=v.anim===0?0:1}}catch(e){}
 function saveSet(){try{localStorage.setItem('ggns-settings',JSON.stringify(SET))}catch(e){}}
 function applyVol(){if(!ac)return;master.gain.value=.75*SET.vol/100;sfx.gain.value=SET.sfx/100;amb.gain.value=SET.amb/100}
 const CAPT={};
@@ -1012,8 +1088,10 @@ function cap(text,pan=0){if(!SET.cap||!['play','scare','watch'].includes(S.state
  const box=$('caps'),el=document.createElement('span');el.textContent=side==='l'?'◀ '+text:side==='r'?text+' ▶':text;box.appendChild(el);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>el.remove(),2600)}
 function settingsPanel(){const back=S.state==='paused'?'Back to pause menu':'Back';
  const sl=(k,label)=>`<label class="setrow"><span>${label}</span><input type="range" min="0" max="100" value="${SET[k]}" data-set="${k}" style="--p:${SET[k]}%" aria-label="${label}"><b id="sv-${k}">${SET[k]}%</b></label>`;
- showOv(`<div class="panel"><h2>Settings<span>Sound and captions</span></h2><div class="setbox">${sl('vol','Master volume')}${sl('sfx','Sound effects')}${sl('amb','Ambience and music box')}
- <button data-go="set-cap" class="setcap${SET.cap?' on':''}">Captions for sounds: ${SET.cap?'On':'Off'}</button><p class="small">Captions show important sounds under the game screen, with ◀ ▶ for which side they come from.</p></div>
+ showOv(`<div class="panel"><h2>Settings<span>Sound, captions and display</span></h2><div class="setbox">${sl('vol','Master volume')}${sl('sfx','Sound effects')}${sl('amb','Ambience and music box')}
+ <button data-go="set-cap" class="setcap${SET.cap?' on':''}">Captions for sounds: ${SET.cap?'On':'Off'}</button><p class="small">Captions show important sounds under the game screen, with ◀ ▶ for which side they come from.</p>
+ <button data-go="set-icons" class="setcap${SET.icons?' on':''}">Map icons: ${SET.icons?'On':'Off'}</button><p class="small">Clickable buttons drawn on the map for the doors, lights, vent doors and cameras. Press M during a night to show or hide them.</p>
+ <button data-go="set-anim" class="setcap${SET.anim?' on':''}">Character animations: ${SET.anim?'On':'Off'}</button><p class="small">Idle bobbing, blinking and hops when they move.${RMOT.matches?' Your device asks for reduced motion, so only blinking is shown.':''}</p></div>
  <div class="row"><button data-go="set-test">Play a test sound</button><button class="big" data-go="set-back">${back}</button></div></div>`,1)}
 
 /* ---------- achievements + stats ---------- */

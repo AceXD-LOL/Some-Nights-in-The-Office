@@ -102,6 +102,21 @@ Publish the latest `database.rules.json`: it lets spectators join and adds an in
 
 The first time you open the game it asks for your name and an avatar (any of the animatronics). Your profile badge sits on the right side of the page (above the game on narrower screens): avatar with your name underneath, and your wallet beside it. Click it any time outside a night to change your name or avatar. Your name and avatar also show in Versus lobbies.
 
+## Choosing a night
+
+Once you've reached Night 2, the title screen shows **Continue Night N**, **Choose a night** and **Restart from Night 1**.
+
+- **Choose a night** lets you replay any night you've reached. Replays pay hazard pay and can still unlock achievements, and your progress doesn't move backwards.
+- **Restart from Night 1** sets your progress back to Night 1. You keep your money, upgrades, cosmetics, achievements, stats, story files and Custom Night, and you can still pick any night you'd already reached.
+
+## Map icons
+
+Clickable icons sit on the map next to the doors, hall lights, vent doors and desk monitor, and they light up when that thing is on. When the cameras are off, each room shows its camera number, and you can click the room to watch it. When you're on camera 2, a wind-up key appears in Backstage for Pop's music box. Press **M** during a night, or use Settings, to show or hide the icons.
+
+## Character animations
+
+The animatronics move on the map and on their cards: they blink, bob, sway, float or glitch depending on who they are, and they hop when they move to a new spot. You can turn this off in Settings. If your device asks for reduced motion, they only blink.
+
 ## Settings and captions
 
 **Settings** (on the title screen and in the pause menu) has sliders for master volume, sound effects, and ambience and the music box. Captions for important sounds are on by default. They appear under the game screen, with ◀ ▶ showing which side a sound comes from. Settings are saved in your browser.
