@@ -1,6 +1,10 @@
 {
   "rules": {
     "rooms": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "meta/qp"
+      ],
       "$room": {
         ".read": "auth != null",
         "meta": {
@@ -18,6 +22,11 @@
           ".write": "auth != null && (root.child('rooms').child($room).child('meta/guard').val() === auth.uid || root.child('rooms').child($room).child('meta/host').val() === auth.uid)",
           "$cmd": {
             ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid"
+          }
+        },
+        "watchers": {
+          "$uid": {
+            ".write": "auth != null && (auth.uid === $uid || root.child('rooms').child($room).child('meta/host').val() === auth.uid)"
           }
         }
       }

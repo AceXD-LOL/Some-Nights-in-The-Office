@@ -218,3 +218,5 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 @media(max-width:900px){.deck{grid-template-columns:1fr}.screen{max-width:100%}}
 @media(max-width:600px){kbd{display:none}}
 @media(prefers-reduced-motion:reduce){#scare,#sc,.log.flash{animation:none}}
+.specs{max-width:520px;margin:4px auto;color:var(--mut)}
+#aHow b{color:var(--y)}

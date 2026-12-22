@@ -530,7 +530,7 @@ $('ov').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g
  else if(v==='resume')resumeGame();else if(v==='restart'){rgReset();startNight(S.night)}else if(v==='quit'){rgReset();humOff();title()}
  else if(v==='cheat')cheatMenu();else if(v.startsWith('cheat-n-')){S.cheat=1;startNight(+v.slice(8))}else if(v==='cheat-custom'){S.cheat=1;customPanel()}
  else if(v==='cheat-inf'){CHEAT.inf^=1;cheatMenu()}else if(v==='cheat-god'){CHEAT.god^=1;cheatMenu()}
- else if(v==='vs')vsMenu();else if(v==='vs-create')vsCreate();else if(v==='vs-join')vsJoin();else if(v==='vs-leave')vsLeave();else if(v==='vs-start')vsStart();else if(v==='vs-rematch')vsRematch();
+ else if(v==='vs')vsMenu();else if(v==='vs-create')vsCreate();else if(v==='vs-quick')vsQuick();else if(v==='vs-swap')vsSwap();else if(v==='vs-qp')vsQp();else if(v==='vs-join')vsJoin();else if(v==='vs-leave')vsLeave();else if(v==='vs-start')vsStart();else if(v==='vs-rematch')vsRematch();
  else if(v.startsWith('vs-role-'))vsRole(v.slice(8));else if(v.startsWith('vs-ai-'))vsAi(+v.slice(6));
  else if(v.startsWith('buy-'))buy(v.slice(4));else if(v.startsWith('night-'))startNight(+v.slice(6));
  else if(v[0]==='p'&&/^p\d+$/.test(v)){S.chal=null;custom=custom.map(()=>+v.slice(1));saveCustom();customPanel()}
@@ -614,7 +614,7 @@ function guard(now){const x=t(16.5),y=t(27.4)+Math.round(Math.sin(now*2)*.6);
  if(S.mon&&!S.out){R2(t(14.5)+2,t(24.9)+2,12,8,'#7cff6b',cx);R2(t(16.8)+2,t(24.9)+2,12,8,'#3fa83a',cx)}decorAll(now)}
 function label(txt,x,y){cx.font='8px "Press Start 2P"';cx.textAlign='left';cx.textBaseline='top';cx.fillStyle='rgba(10,40,12,.9)';cx.fillRect(x,y,cx.measureText(txt).width+4,11);cx.fillStyle='#7cff6b';cx.fillText(txt,x+2,y+2)}
 function render(now){
- if(S.vs===2&&S.state==='watch')return renderAnim(now);
+ if(S.vs>=2&&S.state==='watch')return renderAnim(now);
  cx.imageSmoothingEnabled=false;cx.drawImage(base,0,0);fixtures();guard(now);
  if(['title','win','dead','note','shop','vsover'].includes(S.state)){
   darkness(.82,[[11,1,11,5,.85],[1,1,2,4,.6],[23,3,6,4,.6],[15,11,3,2,.6],[4,9,4,4,.6],[5,1,5,4,.6],[7,18,3,3,.6],[26,17,3,4,.6]],1,.95);
@@ -678,7 +678,8 @@ const VSHOW={sprocket:'Advance down the left side to the left door. Wait there, 
  bubbles:'You reach both doors at once. The guard has to close both to stop you.',
  echo:'Cameras and lights cannot see you. Pick a side and sneak to that door. The guard can only hear you breathing.',
  nibbles:'You cannot catch the guard, but at the left door you can chew cables for -8% power if the door is open. Drain them for your team.'};
-const VS={code:null,meta:{},players:{},ops:[],opKey:''},FB={};
+const VS={code:null,meta:{},players:{},watchers:{},spec:0,ops:[],opKey:''},FB={};
+const MAXP=5,MAXW=20;
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('script'));document.head.appendChild(s)})}
 function fbInit(){
@@ -696,33 +697,52 @@ function vsMsg(m){const el=$('vsMsg');if(el)el.textContent=m}
 const connErr=e=>e&&e.message==='offline'?'Could not reach the game server. If you are playing inside claude.ai, open the GitHub Pages version of the game instead.':e&&e.message==='script'?'Could not load the multiplayer library. Check your internet connection.':'Could not connect ('+((e&&(e.code||e.message))||'unknown error')+').';
 const dbErr=e=>/permission/i.test((e&&(e.code||e.message))||'')?'The database refused the request. Check the Realtime Database rules (see README).':'Something went wrong: '+((e&&e.message)||e);
 function vsMenu(msg=''){if(VS.code)return lobby();S.state='title';updBtns();
- showOv(`<div class="panel"><h2>Versus<span>1 guard vs up to 4 animatronics</span></h2><p>Play online with friends. One player is the night guard; everyone else controls an animatronic and tries to get into the office.</p><div class="form"><label>Your name<input id="vsName" maxlength="12" autocomplete="off" value="${esc(myName())}"></label><button class="big" data-go="vs-create">Create room</button><div class="joinrow"><input id="vsCode" maxlength="5" placeholder="ROOM CODE" autocomplete="off" aria-label="Room code"><button data-go="vs-join">Join</button></div></div><p class="small" id="vsMsg">${esc(msg)}</p><div class="row"><button data-go="title">Back</button></div></div>`,1)}
+ showOv(`<div class="panel"><h2>Versus<span>1 guard vs up to 4 animatronics</span></h2><p>Play online with friends. One player is the night guard; everyone else controls an animatronic and tries to get into the office.</p><div class="form"><label>Your name<input id="vsName" maxlength="12" autocomplete="off" value="${esc(myName())}"></label><button class="big" data-go="vs-quick">Find a random match</button><button data-go="vs-create">Create a private room</button><div class="joinrow"><input id="vsCode" maxlength="5" placeholder="ROOM CODE" autocomplete="off" aria-label="Room code"><button data-go="vs-join">Join</button></div></div><p class="small">Random match puts you in an open room with other players, or opens a new one and waits for them. If a room is full or already playing, joining by code lets you watch.</p><p class="small" id="vsMsg">${esc(msg)}</p><div class="row"><button data-go="title">Back</button></div></div>`,1)}
 const genCode=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
-async function vsCreate(){const name=readName();vsMsg('Connecting...');
+async function vsCreate(open=0){const name=readName();vsMsg('Connecting...');
  try{await fbInit()}catch(e){return vsMsg(connErr(e))}
  try{for(let k=0;k<6;k++){const code=genCode(),r=FB.db.ref('rooms/'+code+'/meta');if((await r.once('value')).exists())continue;
-   await r.set({host:FB.uid,status:'lobby',ai:0,created:TS()});return vsEnter(code,name)}
+   await r.set({host:FB.uid,status:'lobby',ai:0,created:TS(),qp:open?1:0});return vsEnter(code,name)}
   vsMsg('Could not create a room. Try again.')}catch(e){vsMsg(dbErr(e))}}
 async function vsJoin(){const name=readName(),code=((($('vsCode')||{}).value)||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
  if(code.length!==5)return vsMsg('Enter the 5-character room code.');vsMsg('Connecting...');
  try{await fbInit()}catch(e){return vsMsg(connErr(e))}
  try{const m=(await FB.db.ref('rooms/'+code+'/meta').once('value')).val();
-  if(!m)return vsMsg('No room with that code.');if(m.status!=='lobby')return vsMsg('That match has already started.');
+  if(!m)return vsMsg('No room with that code.');
   const ps=(await FB.db.ref('rooms/'+code+'/players').once('value')).val()||{};
-  if(Object.keys(ps).length>=5&&!ps[FB.uid])return vsMsg('That room is full (5 players).');
-  await vsEnter(code,name)}catch(e){vsMsg(dbErr(e))}}
-async function vsEnter(code,name){
- VS.code=code;VS.rref=FB.db.ref('rooms/'+code);VS.meta={};VS.players={};
- VS.pref=VS.rref.child('players/'+FB.uid);await VS.pref.set({name,role:'',av:PF.av,t:TS()});VS.pref.onDisconnect().remove();
- VS.mref=VS.rref.child('meta');VS.psref=VS.rref.child('players');
+  if(m.status==='lobby'&&(Object.keys(ps).length<MAXP||ps[FB.uid]))return vsEnter(code,name);
+  const ws=(await FB.db.ref('rooms/'+code+'/watchers').once('value')).val()||{};
+  if(Object.keys(ws).length>=MAXW&&!ws[FB.uid])return vsMsg('That room is full, and so are its spectator seats.');
+  vsMsg(m.status==='lobby'?'That room is full (5 players). Joining as a spectator...':'That match has already started. Joining as a spectator...');
+  await vsEnter(code,name,1)}catch(e){vsMsg(dbErr(e))}}
+async function vsQuick(){const name=readName();vsMsg('Looking for an open room...');
+ try{await fbInit()}catch(e){return vsMsg(connErr(e))}
+ try{const all=(await FB.db.ref('rooms').orderByChild('meta/qp').equalTo(1).limitToLast(30).once('value')).val()||{};
+  const now=Date.now(),open=Object.entries(all).map(([code,r])=>{const m=r.meta||{},ps=r.players||{},n=Object.keys(ps).length;return{code,m,ps,n}})
+   .filter(o=>o.m.status==='lobby'&&o.ps[o.m.host]&&o.n>0&&o.n<MAXP&&!o.ps[FB.uid]&&(!o.m.created||now-o.m.created<3*3600e3))
+   .sort((a,b)=>b.n-a.n);
+  for(const o of open){const ps=(await FB.db.ref('rooms/'+o.code+'/players').once('value')).val()||{};
+   const m=(await FB.db.ref('rooms/'+o.code+'/meta').once('value')).val();
+   if(m&&m.status==='lobby'&&m.qp===1&&Object.keys(ps).length<MAXP){VS.quick=1;return vsEnter(o.code,name)}}
+  vsMsg('No open rooms right now. Opening a new one...');VS.quick=1;return vsCreate(1)}catch(e){vsMsg(dbErr(e))}}
+async function vsEnter(code,name,watch=0){
+ VS.code=code;VS.rref=FB.db.ref('rooms/'+code);VS.meta={};VS.players={};VS.watchers={};VS.spec=watch?1:0;
+ VS.pref=VS.rref.child((watch?'watchers/':'players/')+FB.uid);await VS.pref.set(watch?{name,av:PF.av,t:TS()}:{name,role:'',av:PF.av,t:TS()});VS.pref.onDisconnect().remove();
+ VS.mref=VS.rref.child('meta');VS.psref=VS.rref.child('players');VS.wref=VS.rref.child('watchers');
  VS.mref.on('value',s=>{VS.meta=s.val()||{};onMeta()},e=>vsLeave(dbErr(e)));
- VS.psref.on('value',s=>{VS.players=s.val()||{};if(VS.meta.status==='lobby'&&!S.vs)lobby()});
+ VS.psref.on('value',s=>{VS.players=s.val()||{};if(VS.meta.status==='lobby'&&!S.vs)lobby();if(S.vs===3)specUI()});
+ VS.wref.on('value',s=>{VS.watchers=s.val()||{};if(VS.meta.status==='lobby'&&!S.vs)lobby();if(S.vs===3)specUI()});
 }
+async function vsSwap(){if(!VS.rref||VS.meta.status!=='lobby')return;const me=VS.spec?VS.watchers[FB.uid]:VS.players[FB.uid];const name=(me&&me.name)||myName()||'Player';
+ if(VS.spec&&Object.keys(VS.players).length>=MAXP)return say('The room is full. Wait for a free seat.');
+ if(!VS.spec&&FB.uid===VS.meta.host)return say('The host has to play. Hand over by leaving the room.');
+ try{VS.pref.onDisconnect().cancel();await VS.pref.remove();VS.spec=VS.spec?0:1;
+  VS.pref=VS.rref.child((VS.spec?'watchers/':'players/')+FB.uid);await VS.pref.set(VS.spec?{name,av:PF.av,t:TS()}:{name,role:'',av:PF.av,t:TS()});VS.pref.onDisconnect().remove();lobby()}catch(e){say(dbErr(e))}}
 function onMeta(){const m=VS.meta;
  if(!m.status)return vsLeave('The room was closed by its host.');
  if(m.status==='lobby'){if(S.vs)stopMatch();lobby()}
  else if(m.status==='playing'){if(!S.vs)startMatch()}
- else if(m.status==='over'){if(S.vs)vsResult(m.result||{})}
+ else if(m.status==='over'){if(S.vs)vsResult(m.result||{});else if(VS.spec)vsResult(m.result||{})}
  else if(m.status==='abandoned'){if(S.vs)vsResult({w:'none',why:'left'})}}
 const roleName=r=>r==='guard'?'Night guard':CHI[r]&&VS_CHARS.includes(r)?CHI[r].n:'choosing...';
 function lobbyCheck(){const ps=Object.values(VS.players),roles=ps.map(p=>p.role);
@@ -736,15 +756,19 @@ function lobby(){
  const m=VS.meta,ps=VS.players,me=ps[FB.uid]||{},host=m.host===FB.uid,why=lobbyCheck(),taken={};
  for(const u in ps)if(u!==FB.uid&&ps[u].role)taken[ps[u].role]=1;
  const list=Object.entries(ps).sort((a,b)=>(a[1].t||0)-(b[1].t||0)).map(([u,p])=>`<li><canvas class="lav" width="12" height="12" data-i="${CH.indexOf(CHI[p.av]||CHI.gary)}"></canvas><b>${esc(p.name)}</b>${u===FB.uid?' (you)':''}${u===m.host?' · host':''} — ${esc(roleName(p.role))}${(m.score||{})[u]?` · ${(m.score||{})[u]|0} ${((m.score||{})[u]|0)===1?'win':'wins'}`:''}</li>`).join('');
+ const wl=Object.entries(VS.watchers||{}).sort((a,b)=>(a[1].t||0)-(b[1].t||0)).map(([u,p])=>esc(p.name)+(u===FB.uid?' (you)':'')).join(', ');
+ const full=Object.keys(ps).length>=MAXP;
  const rb=(r,inner)=>`<button data-go="vs-role-${r}" class="${me.role===r?'on':''}"${taken[r]?' disabled':''}>${inner}</button>`;
- showOv(`<div class="panel wide"><p class="kick">Versus room · share this code with your friends</p><h2 class="code">${esc(VS.code)}</h2><ul class="plist">${list}</ul><p class="lbl">Pick your side</p><div class="roles">${rb('guard','<span>Night guard</span>')}${VS_CHARS.map(id=>rb(id,`<canvas width="12" height="12" data-i="${CH.indexOf(CHI[id])}"></canvas><span>${CHI[id].n}</span>`)).join('')}</div><p class="small">The guard has 3 lives. The animatronics must catch them three times before 6 AM.</p><p class="lbl">AI helpers (animatronics nobody picked)</p><div class="row">${VS_AI.map((n,k)=>`<button data-go="vs-ai-${k}" class="${(m.ai|0)===k?'on':''}"${host?'':' disabled'}>${n}</button>`).join('')}</div><p class="small">${host?(why||'Ready to start!'):'Waiting for the host to start the match.'+(why?' '+why:'')}</p><div class="row">${host?`<button class="big" data-go="vs-start"${why?' disabled':''}>Start match</button>`:''}<button data-go="vs-leave">Leave room</button></div></div>`,1)}
-function vsRole(r){if(VS.pref&&(r==='guard'||VS_CHARS.includes(r)))VS.pref.child('role').set(r).catch(e=>say(dbErr(e)))}
+ showOv(`<div class="panel wide"><p class="kick">Versus room · share this code with your friends</p><h2 class="code">${esc(VS.code)}</h2><ul class="plist">${list}</ul><p class="small specs">${wl?`Watching (${Object.keys(VS.watchers).length}): ${wl}`:'No spectators yet.'}</p>${VS.spec?`<p class="lbl">You are watching this room</p><p class="small">${full?'All 5 player seats are taken. You will watch the match live from start to finish.':'A player seat is free if you want to play.'}</p>`:`<p class="lbl">Pick your side</p><div class="roles">${rb('guard','<span>Night guard</span>')}${VS_CHARS.map(id=>rb(id,`<canvas width="12" height="12" data-i="${CH.indexOf(CHI[id])}"></canvas><span>${CHI[id].n}</span>`)).join('')}</div>`}<p class="small">The guard has 3 lives. The animatronics must catch them three times before 6 AM.</p><p class="lbl">AI helpers (animatronics nobody picked)</p><div class="row">${VS_AI.map((n,k)=>`<button data-go="vs-ai-${k}" class="${(m.ai|0)===k?'on':''}"${host?'':' disabled'}>${n}</button>`).join('')}</div><p class="lbl">Random matches</p><div class="row"><button data-go="vs-qp" class="${m.qp===1?'on':''}"${host?'':' disabled'}>${m.qp===1?'Open: strangers can join':'Private: code only'}</button></div><p class="small">${host?(why||'Ready to start!'):'Waiting for the host to start the match.'+(why?' '+why:'')}</p><div class="row">${host?`<button class="big" data-go="vs-start"${why?' disabled':''}>Start match</button>`:''}${VS.spec?(full?'':'<button data-go="vs-swap">Take a player seat</button>'):(host?'':'<button data-go="vs-swap">Just watch</button>')}<button data-go="vs-leave">Leave room</button></div></div>`,1)}
+function vsQp(){if(VS.meta.host===FB.uid&&VS.meta.status==='lobby')VS.mref.update({qp:VS.meta.qp===1?0:1}).catch(e=>say(dbErr(e)))}
+function vsRole(r){if(VS.pref&&!VS.spec&&(r==='guard'||VS_CHARS.includes(r)))VS.pref.child('role').set(r).catch(e=>say(dbErr(e)))}
 function vsAi(k){if(VS.meta.host===FB.uid&&k>=0&&k<4)VS.mref.update({ai:k})}
 function vsStart(){if(VS.meta.host!==FB.uid||lobbyCheck())return;const ctrl={};let guard='';
  const roster={};for(const u in VS.players){const r=VS.players[u].role;roster[u]={n:String(VS.players[u].name||'Player').slice(0,12),r};if(r==='guard')guard=u;else ctrl[r]=u}
  VS.rref.child('state').remove();VS.rref.child('cmds').remove();
- VS.mref.update({status:'playing',guard,ctrl,roster,result:null,started:TS()}).catch(e=>say(dbErr(e)))}
+ VS.mref.update({status:'playing',guard,ctrl,roster,result:null,started:TS(),qp:VS.meta.qp===1?2:(VS.meta.qp|0)}).catch(e=>say(dbErr(e)))}
 function startMatch(){const m=VS.meta,me=VS.players[FB.uid]||{};initAudio();
+ if(VS.spec)return vsSpecStart();
  if(m.guard===FB.uid)vsGuardStart(m);
  else if(me.role&&m.ctrl&&m.ctrl[me.role]===FB.uid)vsAnimStart(me.role);
  else showOv(`<div class="panel"><h2>Match in progress</h2><p>You are not in this match.</p><div class="row"><button data-go="vs-leave">Leave room</button></div></div>`,1)}
@@ -813,7 +837,7 @@ function vsEnd(w,c,why){clearInterval(VS.snapT);VS.snapT=null;if(VS.cref){VS.cre
  const score=Object.assign({},m.score||{});winners.forEach(u=>{if(u)score[u]=(score[u]|0)+1});
  VS.mref.onDisconnect().cancel();VS.mref.update({status:'over',result:{w,by:c?c.id:'',why:why||'',winners,left:S.lives|0,coins:S.coinsGot|0,catches:(S.catches||[]).map(([id,u])=>({id,u}))},score}).catch(()=>{})}
 function vsResult(r){
- clearInterval(VS.snapT);VS.snapT=null;if(VS.sref&&S.vs===2){VS.sref.off();VS.sref=null}
+ clearInterval(VS.snapT);VS.snapT=null;if(VS.sref&&S.vs>=2){VS.sref.off();VS.sref=null}
  S.state='vsover';humOff();$('side').classList.remove('anim');$('animPanel').hidden=true;updBtns();
  const m=VS.meta,roster=m.roster||{},ctrl=m.ctrl||{},score=m.score||{},winners=Array.isArray(r.winners)?r.winners:Object.values(r.winners||{});
  const host=m.host===FB.uid,by=r.by&&CHI[r.by]?CHI[r.by]:null,killer=r.by?ctrl[r.by]:null;
@@ -823,21 +847,21 @@ function vsResult(r){
  if(r.w==='guard'){h=`${nm(m.guard)} wins!`;sub=`${nm(m.guard)} survived as the night guard until 6 AM with ${r.left|0} of 3 lives left.`}
  else if(r.w==='anim'){h='The animatronics win!';sub=r.why==='power'?`${nm(m.guard)} ran out of power in the dark.`:killer?`${nm(killer)} (as ${esc(by.n)}) caught ${nm(m.guard)} for the third time.`:`An AI ${esc(by?by.n:'animatronic')} caught ${nm(m.guard)}.`}
  else{h='Match over';sub=r.why==='left'?'The night guard left the match. Nobody wins this round.':'The match ended. Nobody wins this round.'}
- const mine=r.w==='guard'||r.w==='anim'?(winners.includes(FB.uid)?'<p class="youwin">YOU WIN!</p>':roster[FB.uid]?'<p class="youlose">You lose.</p>':''):'';
+ const mine=r.w==='guard'||r.w==='anim'?(winners.includes(FB.uid)?'<p class="youwin">YOU WIN!</p>':roster[FB.uid]?'<p class="youlose">You lose.</p>':''):'';const nW=Object.keys(VS.watchers||{}).length;
  const cc={};(Array.isArray(r.catches)?r.catches:Object.values(r.catches||{})).forEach(x=>{if(x&&x.u)cc[x.u]=(cc[x.u]|0)+1});
  const order=Object.keys(roster).sort((a,b)=>(roster[a].r==='guard'?-1:0)-(roster[b].r==='guard'?-1:0));
  const rows=order.map(u=>{const won=winners.includes(u),done=r.w==='guard'||r.w==='anim';const role=roster[u].r==='guard'?'Night guard':(CHI[roster[u].r]?CHI[roster[u].r].n:'');
   return`<tr class="${u===FB.uid?'me':''}"><td>${nm(u)}${u===FB.uid?' (you)':''}</td><td>${esc(role)}</td><td class="${done?(won?'w':'l'):''}">${done?(won?'WIN':'LOSE'):'—'}${cc[u]?` · caught ×${cc[u]}`:''}${u===m.guard&&r.coins?` · coins ×${r.coins|0}`:''}</td><td class="n">${score[u]|0}</td></tr>`}).join('');
- showOv(`<div class="panel">${by&&r.w==='anim'?`<canvas class="big-spr" width="12" height="12" data-i="${CH.indexOf(by)}"></canvas>`:''}<h2${r.w==='anim'&&m.guard===FB.uid?' class="dead"':''}>${h}<span>${sub}</span></h2>${mine}<table class="res"><thead><tr><th>Player</th><th>Played as</th><th>Result</th><th>Room wins</th></tr></thead><tbody>${rows}</tbody></table><div class="row">${host?'<button class="big" data-go="vs-rematch">Back to lobby</button>':''}<button data-go="vs-leave">Leave room</button></div>${host?'':'<p class="small">Waiting for the host to start a rematch.</p>'}</div>`,1)}
-function vsRematch(){if(VS.meta.host!==FB.uid)return;VS.rref.child('state').remove();VS.rref.child('cmds').remove();VS.mref.update({status:'lobby',result:null,ctrl:null,guard:null})}
+ showOv(`<div class="panel">${by&&r.w==='anim'?`<canvas class="big-spr" width="12" height="12" data-i="${CH.indexOf(by)}"></canvas>`:''}<h2${r.w==='anim'&&m.guard===FB.uid?' class="dead"':''}>${h}<span>${sub}</span></h2>${mine}<table class="res"><thead><tr><th>Player</th><th>Played as</th><th>Result</th><th>Room wins</th></tr></thead><tbody>${rows}</tbody></table><div class="row">${host?'<button class="big" data-go="vs-rematch">Back to lobby</button>':''}<button data-go="vs-leave">Leave room</button></div>${host?'':'<p class="small">Waiting for the host to start a rematch.</p>'}${nW?`<p class="small">${nW} ${nW===1?'person':'people'} watched this match.</p>`:''}</div>`,1)}
+function vsRematch(){if(VS.meta.host!==FB.uid)return;VS.rref.child('state').remove();VS.rref.child('cmds').remove();VS.mref.update({status:'lobby',result:null,ctrl:null,guard:null,qp:VS.meta.qp===2?1:(VS.meta.qp|0)})}
 function stopMatch(){clearInterval(VS.snapT);VS.snapT=null;if(VS.cref){VS.cref.off();VS.cref=null}if(VS.sref){VS.sref.off();VS.sref=null}
  if(S.vs===1&&VS.mref)VS.mref.onDisconnect().cancel();if(VS.savedUp){SV.up=VS.savedUp;VS.savedUp=null}
  S.vs=0;S.role=null;humOff();$('side').classList.remove('anim');$('animPanel').hidden=true;CH.forEach(c=>{c.ctrl=null;c.lv=0});S.state='title';updBtns()}
 function vsLeave(msg=''){stopMatch();
- if(VS.mref)VS.mref.off();if(VS.psref)VS.psref.off();
+ if(VS.mref)VS.mref.off();if(VS.psref)VS.psref.off();if(VS.wref)VS.wref.off();
  if(VS.pref){VS.pref.onDisconnect().cancel();VS.pref.remove().catch(()=>{})}
  if(VS.mref&&VS.meta.host===FB.uid&&VS.meta.status!=='playing')VS.mref.remove().catch(()=>{});
- Object.assign(VS,{code:null,rref:null,mref:null,psref:null,pref:null,meta:{},players:{}});vsMenu(msg)}
+ Object.assign(VS,{code:null,rref:null,mref:null,psref:null,wref:null,pref:null,meta:{},players:{},watchers:{},spec:0,quick:0});vsMenu(msg)}
 /* animatronic player's side */
 function vsAnimStart(role){S.vs=2;S.lives=3;VS.prevLives=null;VS.caughtAt=0;S.role=role;S.state='watch';S.night=8;$('ov').hidden=true;
  CH.forEach(c=>{c.lv=0;c.ctrl=null;c.i=0;c.node='ve';c.m=0;c.run=0;c.on=0;c.room=null;c.at=0;c.cd=0;if(c.paths)c.path=c.paths[0]});
@@ -845,13 +869,27 @@ function vsAnimStart(role){S.vs=2;S.lives=3;VS.prevLives=null;VS.caughtAt=0;S.ro
  const c=CHI[role];$('aName').textContent='You are '+c.n;$('aHow').textContent=VSHOW[role]||c.how;
  const g=$('aSpr').getContext('2d');g.clearRect(0,0,12,12);g.drawImage(c.spr,0,0);
  VS.sref=VS.rref.child('state');VS.sref.on('value',s=>applySnap(s.val()));animUI()}
-function applySnap(d){if(!d||S.vs!==2)return;
+function vsSpecStart(){S.vs=3;S.lives=3;VS.prevLives=null;VS.caughtAt=0;S.role=null;S.state='watch';S.night=8;$('ov').hidden=true;
+ CH.forEach(c=>{c.lv=0;c.ctrl=null;c.i=0;c.node='ve';c.m=0;c.run=0;c.on=0;c.room=null;c.at=0;c.cd=0;if(c.paths)c.path=c.paths[0]});
+ $('side').classList.add('anim');$('animPanel').hidden=false;VS.opKey='';
+ const g=$('aSpr').getContext('2d');g.clearRect(0,0,12,12);g.fillStyle='#ffd84a';g.fillRect(1,4,10,4);g.fillRect(3,3,6,6);g.fillStyle='#08050c';g.fillRect(5,5,2,2);
+ VS.sref=VS.rref.child('state');VS.sref.on('value',s=>applySnap(s.val()));specUI();updBtns()}
+function specUI(){if(S.vs!==3||S.state!=='watch')return;const m=VS.meta,ro=m.roster||{},ctrl=m.ctrl||{};
+ const nm=u=>esc((ro[u]&&ro[u].n)||'Someone');
+ $('aName').textContent='Spectating room '+VS.code;
+ $('aLoc').textContent=`Guard: ${(ro[m.guard]&&ro[m.guard].n)||'Someone'} · lives ${'♥'.repeat(S.lives|0)}${'♡'.repeat(3-(S.lives|0))}`;
+ $('aWarn').textContent=performance.now()-(VS.caughtAt||0)<3500?`The guard got caught! ${S.lives} ${S.lives===1?'life':'lives'} left.`:S.out?'The power is out!':'';
+ $('aCd').textContent=`Power ${Math.round(S.power)}% · ${Object.keys(VS.watchers||{}).length} watching`;
+ const key='spec'+JSON.stringify(ctrl);if(key!==VS.opKey){VS.opKey=key;VS.ops=[];
+  $('aBtns').innerHTML=`<button data-leave="1">Leave room</button>`;
+  $('aHow').innerHTML=Object.entries(ctrl).map(([id,u])=>CHI[id]?`<b>${nm(u)}</b> plays ${esc(CHI[id].n)}`:'').filter(Boolean).join('<br>')+(m.ai|0?'<br>AI helpers fill the other seats.':'')+'<br>You see everything: every animatronic, and the rooms the guard is watching (green box).'}}
+function applySnap(d){if(!d||S.vs<2)return;
  S.time=+d.tm||0;S.power=+d.pw||0;S.mon=d.mon?1:0;S.cam=CAMS[d.cam]?+d.cam:3;S.ll=d.ll?1:0;S.lr=d.lr?1:0;S.out=d.out?1:0;S.hour=+d.h||50;S.lives=d.lv==null?3:Math.max(0,Math.min(3,d.lv|0));S.coins=(Array.isArray(d.co)?d.co:Object.values(d.co||{})).filter(e=>Array.isArray(e)&&ROOMS[e[2]]).map(e=>({x:+e[0]||0,y:+e[1]||0,room:e[2]}));if(VS.prevLives!=null&&S.lives<VS.prevLives)VS.caughtAt=performance.now();VS.prevLives=S.lives;
  CH.forEach(c=>c.lv=0);
  (Array.isArray(d.ch)?d.ch:Object.values(d.ch||{})).forEach(e=>{if(!Array.isArray(e))return;const c=CHI[e[0]];if(!c)return;c.lv=1;
   if(c.paths)c.path=c.paths[e[3]?1:0];c.i=Math.max(0,Math.min(c.path?c.path.length-1:0,e[1]|0));c.node=VP[e[2]]?e[2]:'ve';
   c.m=+e[4]||0;c.run=e[5]?1:0;c.on=e[6]?1:0;c.room=ROOMS[e[7]]?e[7]:null;c.at=+e[8]||0;c.cd=+e[9]||0});
- if(!CHI[S.role].lv)CHI[S.role].lv=1;animUI()}
+ if(S.role&&CHI[S.role]&&!CHI[S.role].lv)CHI[S.role].lv=1;if(S.vs===3)specUI();else animUI()}
 const placeName=l=>({wdoor:'the left door',edoor:'the right door',bdoor:'both doors'})[l]||(ROOMS[l]?ROOMS[l].n:l);
 function animLoc(c){if(c.kind==='vent'){const n=c.node;return n==='ve'?'Vent entrance':n==='vt'?'Vent junction':n==='vD'?'Party Room vent':`${VN['LMR'.indexOf(n[0])]} ${n[1]==='1'?'shaft (top)':n[1]==='2'?'shaft (lower)':'vent grate'}`}
  if(c.kind==='run')return c.run?'Sprinting down the West Hall':'Arcade booth';return placeName(c.path[c.i])}
@@ -884,7 +922,7 @@ function animUI(){const c=CHI[S.role];if(!c||S.vs!==2||S.state!=='watch')return;
  const ops=animOpts(c,w),key=JSON.stringify(ops);
  if(key!==VS.opKey){VS.opKey=key;VS.ops=ops;$('aBtns').innerHTML=ops.map((o,k)=>`<button data-k="${k}" class="${o.a==='atk'?'atk':''}"${o.en?'':' disabled'}>${esc(o.label)}<kbd>${o.key}</kbd></button>`).join('')}}
 function animSend(o){if(!o||!o.en||!VS.rref||S.vs!==2)return;const pr=VS.rref.child('cmds').push({uid:FB.uid,c:S.role,a:o.a,s:o.s==null?'':o.s});if(pr&&pr.catch)pr.catch(e=>say(dbErr(e)));initAudio();tone(600,.04,'square',.04)}
-$('aBtns').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)animSend(VS.ops[+b.dataset.k])});
+$('aBtns').addEventListener('click',e=>{if(e.target.closest('[data-leave]'))return vsLeave();const b=e.target.closest('[data-k]');if(b)animSend(VS.ops[+b.dataset.k])});
 function renderAnim(now){
  cx.imageSmoothingEnabled=false;cx.drawImage(base,0,0);fixtures();guard(now);
  const holes=[];if(!S.out){if(S.ll)holes.push([...LIGHT.ll,.9]);if(S.lr)holes.push([...LIGHT.lr,.9])}

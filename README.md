@@ -84,7 +84,14 @@ One player is the **night guard**; up to four others each control an animatronic
 
 The guard's browser runs the match and shares it with everyone through Firebase Realtime Database (anonymous sign-in). Shop upgrades are switched off in Versus so it's fair.
 
+### Random matches and spectators
+
+- **Find a random match** puts you in an open room that is waiting for players. If there isn't one, it opens a new room and waits for other players to find it. Rooms made with **Create a private room** can only be joined by code. The host can switch the room between open and private in the lobby.
+- **Spectators:** if a room is full (5 players) or the match has already started, joining by its code lets you watch instead (up to 20 spectators). Spectators see every animatronic and the room the guard is looking at, live. In the lobby, a spectator can take a free player seat, and a player (other than the host) can switch to watching.
+
 ### Firebase setup
+
+Publish the latest `database.rules.json`: it lets spectators join and adds an index for random matches.
 
 - **Authentication:** Anonymous sign-in must be enabled (it is).
 - **Realtime Database rules:** paste the contents of [`database.rules.json`](database.rules.json) into Firebase console → Realtime Database → Rules, and publish. They let signed-in players read rooms, let each player edit only their own entry, let only the host change the room settings, let only the guard write the live match state, and let players add only their own move commands.
