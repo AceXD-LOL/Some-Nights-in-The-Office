@@ -514,7 +514,7 @@ function customPanel(){S.state='title';updBtns();
  <div class="row"><button data-go="p0">All 0</button><button data-go="p5">All 5</button><button data-go="p10">All 10</button><button data-go="p20">All 20</button></div>
  <div class="row"><button class="big" data-go="cstart" id="cstartBtn">${cur?'Start '+cur.n:'Start custom night'}</button><button data-go="title">Back</button></div></div>`,1)}
 function saveCustom(){try{localStorage.setItem('ggns-custom',JSON.stringify(custom))}catch(e){}}
-$('ov').addEventListener('input',e=>{const sk=e.target.dataset.set;if(sk){SET[sk]=+e.target.value;$('sv-'+sk).textContent=e.target.value+'%';applyVol();saveSet();return}const k=e.target.dataset.k;if(k==null)return;custom[+k]=+e.target.value;$('cv'+k).textContent=e.target.value;saveCustom();
+$('ov').addEventListener('input',e=>{const sk=e.target.dataset.set;if(sk){SET[sk]=+e.target.value;e.target.style.setProperty('--p',e.target.value+'%');$('sv-'+sk).textContent=e.target.value+'%';applyVol();saveSet();return}const k=e.target.dataset.k;if(k==null)return;custom[+k]=+e.target.value;$('cv'+k).textContent=e.target.value;saveCustom();
  if(S.chal){S.chal=null;document.querySelectorAll('.chal.on').forEach(b=>b.classList.remove('on'));const sb=$('cstartBtn');if(sb)sb.textContent='Start custom night'}});
 $('ov').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const v=g.dataset.go;
  if(v==='new')startNight(1);else if(v==='cont')startNight(best);else if(v==='next')startNight(S.night+1);else if(v==='retry')startNight(S.night);
@@ -973,7 +973,7 @@ const CAPT={};
 function cap(text,pan=0){if(!SET.cap||!['play','scare','watch'].includes(S.state))return;const side=pan<-.3?'l':pan>.3?'r':'c',key=text+side,now=performance.now();if(CAPT[key]&&now-CAPT[key]<1300)return;CAPT[key]=now;
  const box=$('caps'),el=document.createElement('span');el.textContent=side==='l'?'◀ '+text:side==='r'?text+' ▶':text;box.appendChild(el);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>el.remove(),2600)}
 function settingsPanel(){const back=S.state==='paused'?'Back to pause menu':'Back';
- const sl=(k,label)=>`<label class="setrow"><span>${label}</span><input type="range" min="0" max="100" value="${SET[k]}" data-set="${k}" aria-label="${label}"><b id="sv-${k}">${SET[k]}%</b></label>`;
+ const sl=(k,label)=>`<label class="setrow"><span>${label}</span><input type="range" min="0" max="100" value="${SET[k]}" data-set="${k}" style="--p:${SET[k]}%" aria-label="${label}"><b id="sv-${k}">${SET[k]}%</b></label>`;
  showOv(`<div class="panel"><h2>Settings<span>Sound and captions</span></h2><div class="setbox">${sl('vol','Master volume')}${sl('sfx','Sound effects')}${sl('amb','Ambience and music box')}
  <button data-go="set-cap" class="setcap${SET.cap?' on':''}">Captions for sounds: ${SET.cap?'On':'Off'}</button><p class="small">Captions show important sounds under the game screen, with ◀ ▶ for which side they come from.</p></div>
  <div class="row"><button data-go="set-test">Play a test sound</button><button class="big" data-go="set-back">${back}</button></div></div>`,1)}
