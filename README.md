@@ -6,7 +6,7 @@ You're the night guard at Gator Gary's pizzeria. Survive from 12 AM to 6 AM by w
 
 ## Play
 
-Open `index.html` in a browser.
+Open `index.html` in a browser. The game is three files that sit side by side: `index.html` (the page), `style.css` (the look) and `script.js` (the game).
 
 Time runs in real seconds: each in-game hour lasts **50 seconds**, so a full night (12 AM to 6 AM) takes **5 minutes**. The side panel counts down the seconds to the next hour and the time left in the shift.
 
@@ -89,11 +89,25 @@ The guard's browser runs the match and shares it with everyone through Firebase 
 - **Authentication:** Anonymous sign-in must be enabled (it is).
 - **Realtime Database rules:** paste the contents of [`database.rules.json`](database.rules.json) into Firebase console → Realtime Database → Rules, and publish. They let signed-in players read rooms, let each player edit only their own entry, let only the host change the room settings, let only the guard write the live match state, and let players add only their own move commands.
 - **Where to play:** Versus needs a normal web host such as GitHub Pages (or opening `index.html` from your computer). The preview page on claude.ai blocks connections to outside servers, so Versus can't connect there; single-player still works everywhere.
-- The Firebase web config in `index.html` is meant to be public; the database rules are what protect the data.
+- The Firebase web config in `script.js` is meant to be public; the database rules are what protect the data.
 
 ## Profile
 
 The first time you open the game it asks for your name and an avatar (any of the animatronics). Your profile badge sits on the right side of the page (above the game on narrower screens): avatar with your name underneath, and your wallet beside it. Click it any time outside a night to change your name or avatar. Your name and avatar also show in Versus lobbies.
+
+## Settings and captions
+
+**Settings** (on the title screen and in the pause menu) has sliders for master volume, sound effects, and ambience and the music box. Captions for important sounds are on by default. They appear under the game screen, with ◀ ▶ showing which side a sound comes from. Settings are saved in your browser.
+
+## Achievements, stats and story
+
+- **Stats and achievements** (title screen) shows nights survived, times caught and by whom, money earned, close calls, and more. It also lists 20 achievements; each one pops up when you unlock it. Test-menu (cheat) runs don't count.
+- Each night from 1 to 6 unlocks a **story file**: a newspaper clipping or note about what happened at Gator Gary's. Read it from the 6:00 AM screen or later from the stats page.
+- Beating the **The Whole Pizza** challenge unlocks the secret ending.
+
+## Cosmetics
+
+The shop also sells looks for your money: guard outfits (Hoodie, Fan Shirt, Night Owl, Gold Uniform), office decor (Plant, Desk Lamp, Gary Plushie, Neon OPEN Sign) and badge frames for your profile. You can switch outfits, and turn each decor item on or off, at any time.
 
 ## Pausing
 
